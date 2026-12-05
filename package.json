@@ -54,7 +54,8 @@
     "format:check": "oxfmt --check",
     "proof": "cd lean && lake build",
     "proof:vectors": "cd lean && lake exe gen-vectors > vectors.json",
-    "prepublishOnly": "pnpm build"
+    "prepublishOnly": "pnpm build",
+    "attw": "attw --pack . --profile node16"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
