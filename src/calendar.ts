@@ -1,7 +1,7 @@
 /**
- * 暦日（年・月・日）。タイムゾーンや時刻を持たない純粋な日付。
+ * A calendar date (year, month, day) with no time of day or time zone.
  *
- * 形式証明（`lean/Wareki/Basic.lean` の `CalendarDate`）と同じモデル。
+ * Same model as `CalendarDate` in the formal specification (`lean/Wareki/Basic.lean`).
  */
 export interface CalendarDate {
   readonly year: number;
@@ -12,27 +12,27 @@ export interface CalendarDate {
 }
 
 /**
- * 日付入力型
+ * Accepted date input.
  */
 export type DateInput = string | number | Date | undefined;
 
 /**
- * 暦日を辞書式順序を保つ整数キー `year * 10000 + month * 100 + day` に変換する。
+ * Converts a calendar date to the order-preserving integer key `year * 10000 + month * 100 + day`.
  *
- * 月が 1–12、日が 1–31 の範囲にあるとき、キーの大小と暦日の前後が一致する
- * （`lean/Wareki/Proofs.lean` の `key_le_iff_lexLe`）。
+ * When the month is in 1–12 and the day in 1–31, comparing keys is the same as comparing
+ * dates chronologically (`key_le_iff_lexLe` in `lean/Wareki/Proofs.lean`).
  */
 export const toKey = ({ year, month, day }: CalendarDate): number =>
   year * 10000 + month * 100 + day;
 
-/** `Date` の文字列パーサが UTC として解釈する日付のみの ISO 8601 形式 */
+/** Date-only ISO 8601 strings, which the `Date` parser interprets as UTC */
 const ISO_DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
- * 入力を暦日に変換する。無効な日付の場合は `undefined`。
+ * Converts the input to a calendar date. Returns `undefined` for an invalid date.
  *
- * - `"YYYY-MM-DD"` は書かれた日付そのものとして扱う（実行環境のタイムゾーンに依存しない）
- * - それ以外（`Date`・タイムスタンプ・その他の文字列）は実行環境のローカル時刻の日付を使う
+ * - `"YYYY-MM-DD"` is taken as the literal date (independent of the runtime time zone)
+ * - Anything else (`Date`, timestamps, other strings) uses the date in the runtime's local time
  */
 export function toCalendarDate(value: DateInput = Date.now()): CalendarDate | undefined {
   const date = value instanceof Date ? value : new Date(value);

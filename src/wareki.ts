@@ -2,32 +2,32 @@ import { type CalendarDate, type DateInput, toCalendarDate, toKey } from "./cale
 import { ERAS, type Era } from "./eras.ts";
 
 /**
- * 和暦変換オプション
+ * Conversion options.
  */
 export interface Options {
-  /** 「年」を付加するかどうか */
+  /** Append "年" (year) to the result */
   unit?: boolean | undefined;
 }
 
 /**
- * 和暦変換の結果型
+ * Conversion result.
  */
 export type WarekiResult = string | number;
 
 /**
- * 和暦の構成要素
+ * A date split into era and era year.
  */
 export interface WarekiParts {
   readonly era: Era;
-  /** 元号での年（元年は 1） */
+  /** Year within the era (the first year is 1) */
   readonly year: number;
 }
 
 /**
- * 暦日が属する元号を返す。明治より前なら `undefined`。
+ * Returns the era a calendar date belongs to, or `undefined` before Meiji.
  *
- * 改元日が `date` 以前である元号のうち、最も新しいもの
- * （`lean/Wareki/Proofs.lean` の `eraOf_eq_some_iff`）。
+ * This is the newest era that started on or before `date`
+ * (`eraOf_eq_some_iff` in `lean/Wareki/Proofs.lean`).
  */
 export function findEra(date: CalendarDate): Era | undefined {
   const key = toKey(date);
@@ -35,7 +35,7 @@ export function findEra(date: CalendarDate): Era | undefined {
 }
 
 /**
- * 日付を元号と元号年に分解する。無効な日付または明治より前なら `undefined`。
+ * Splits a date into its era and era year. Returns `undefined` for an invalid date or a date before Meiji.
  *
  * @example
  * ```ts
@@ -52,11 +52,12 @@ export function toWarekiParts(value?: DateInput): WarekiParts | undefined {
 }
 
 /**
- * 西暦を日本の年号（和暦）に変換する
+ * Converts a Gregorian date to a Japanese era year (wareki).
  *
- * @param value - 変換する日付（ISO文字列、タイムスタンプ、Dateオブジェクト）。省略時は現在時刻
- * @param opts - オプション設定
- * @returns 和暦表記の文字列。明治より前は西暦の数値（`unit` 指定時は文字列）。無効な日付の場合は `NaN`
+ * @param value - The date to convert (ISO string, timestamp or `Date`). Defaults to now
+ * @param opts - Options
+ * @returns The era year as a string. Before Meiji, the Gregorian year as a number (a string with
+ *   `unit`). `NaN` for an invalid date
  *
  * @example
  * ```ts

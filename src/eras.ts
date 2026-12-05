@@ -3,12 +3,12 @@ import type { CalendarDate } from "./calendar.ts";
 export type EraCode = "meiji" | "taisho" | "showa" | "heisei" | "reiwa";
 
 /**
- * 元号
+ * A Japanese era.
  */
 export interface Era {
   readonly code: EraCode;
   readonly name: string;
-  /** 改元日（この日から当該元号） */
+  /** First day of the era */
   readonly start: CalendarDate;
 }
 
@@ -16,9 +16,9 @@ const era = (code: EraCode, name: string, year: number, month: number, day: numb
   Object.freeze({ code, name, start: Object.freeze({ year, month, day }) });
 
 /**
- * 明治以降の元号。改元日の新しい順。
+ * Eras since Meiji, newest first.
  *
- * 並び順と改元日は `lean/Wareki/Basic.lean` の `Era.start` と一致させること。
+ * The order and start dates must match `Era.start` in `lean/Wareki/Basic.lean`.
  */
 export const ERAS: readonly Era[] = Object.freeze([
   era("reiwa", "令和", 2019, 5, 1),

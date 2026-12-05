@@ -1,6 +1,6 @@
 # wareki
 
-西暦の日付を和暦（明治・大正・昭和・平成・令和）に変換します。
+Converts Gregorian dates to Japanese era years (wareki): Meiji, Taisho, Showa, Heisei and Reiwa.
 
 ## Installation
 
@@ -22,19 +22,19 @@ wareki("2018-08-01", { unit: true });
 wareki("2019-05-01");
 // -> "令和元"
 wareki("1868-01-24");
-// -> 1868（明治より前は西暦の数値）
+// -> 1868 (before Meiji, the Gregorian year as a number)
 wareki("invalid");
 // -> NaN
 ```
 
-引数を省略すると現在日時を変換します。
+Called without arguments, it converts the current date.
 
-### 日付の解釈
+### How dates are interpreted
 
-- `"YYYY-MM-DD"` 形式の文字列は、書かれた暦日そのものとして扱います（実行環境のタイムゾーンに依存しません）。
-- `Date`・タイムスタンプ・その他の文字列は、実行環境のローカル時刻での日付を使います。
+- `"YYYY-MM-DD"` strings are taken as the literal calendar date, independent of the runtime time zone.
+- `Date` objects, timestamps and other strings use the date in the runtime's local time.
 
-### その他の API
+### Other APIs
 
 ```ts
 import { toWarekiParts, findEra, ERAS } from "wareki";
@@ -49,27 +49,27 @@ ERAS.map((era) => era.name);
 // -> ["令和", "平成", "昭和", "大正", "明治"]
 ```
 
-## 形式検証（Lean 4）
+## Formal verification (Lean 4)
 
-[`lean/`](./lean) に変換仕様の Lean 4 モデルと証明があります。
+[`lean/`](./lean) contains a Lean 4 model of the conversion and proofs of its properties.
 
-| 定理                                    | 内容                                                                       |
-| --------------------------------------- | -------------------------------------------------------------------------- |
-| `key_le_iff_lexLe`                      | 比較用キー `year * 10000 + month * 100 + day` の大小が暦日の前後と一致する |
-| `eraOfKey_eq_some_iff`                  | 元号判定は「改元日 ≤ 日付 < 次の改元日」と同値（正しさ）                   |
-| `eraOfKey_eq_none_iff`                  | 元号が無いのは明治改元より前の日付だけ                                     |
-| `inRange_unique` / `exists_inRange`     | 各元号の期間は重ならず、明治以降を隙間なく覆う                             |
-| `eraOf_eq_some_iff`                     | 判定結果は「改元日がその日以前である最も新しい元号」                       |
-| `eraOf_mono`                            | 日付が進むと元号は戻らない                                                 |
-| `one_le_eraYear` / `eraYear_eq_one_iff` | 元号年は 1 以上で、1（元年）になるのは改元の年だけ                         |
-| `render_first_year` ほか                | 表記（「元」年の扱い、明治以前は西暦）の性質                               |
+| Theorem                                 | Statement                                                                                        |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `key_le_iff_lexLe`                      | Comparing keys `year * 10000 + month * 100 + day` is the same as comparing dates chronologically |
+| `eraOfKey_eq_some_iff`                  | Era lookup returns an era exactly when `start ≤ date < next era's start` (correctness)           |
+| `eraOfKey_eq_none_iff`                  | There is no era only for dates before the start of Meiji                                         |
+| `inRange_unique` / `exists_inRange`     | Era spans do not overlap and cover every day from Meiji on                                       |
+| `eraOf_eq_some_iff`                     | The result is the newest era that started on or before the date                                  |
+| `eraOf_mono`                            | Eras never go backwards as dates advance                                                         |
+| `one_le_eraYear` / `eraYear_eq_one_iff` | The era year is at least 1, and is 1 ("元") only in the year the era started                     |
+| `render_first_year` and others          | Properties of the formatted output ("元" for the first year, Gregorian year before Meiji)        |
 
-TypeScript 実装との対応は、Lean の参照実装が出力するテストベクタ（`lean/vectors.json`、約 3,000 件）で検査しています。
+The TypeScript implementation is checked against test vectors (`lean/vectors.json`, about 3,000 cases) printed by the Lean reference implementation.
 
 ```sh
-# 証明のチェック（elan が必要）
+# Check the proofs (requires elan)
 pnpm proof
-# テストベクタの再生成
+# Regenerate the test vectors
 pnpm proof:vectors
 ```
 
@@ -78,8 +78,8 @@ pnpm proof:vectors
 ```sh
 pnpm install
 pnpm test          # vitest
-pnpm check         # 型検査 (TypeScript 7)
+pnpm check         # type check (TypeScript 7)
 pnpm lint          # oxlint
 pnpm format        # oxfmt
-pnpm build         # tsdown（ESM + CJS + 型定義）
+pnpm build         # tsdown (ESM + CJS + type declarations)
 ```

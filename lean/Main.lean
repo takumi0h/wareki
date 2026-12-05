@@ -1,7 +1,7 @@
 import Wareki
 
 /-!
-TypeScript 実装の適合テスト用ベクタ (`vectors.json`) を出力する。
+Prints the conformance test vectors (`vectors.json`) for the TypeScript implementation.
 
     lake exe gen-vectors > vectors.json
 -/
@@ -12,7 +12,7 @@ def pad (n : Int) (width : Nat) : String :=
   let s := toString n
   "".pushn '0' (width - s.length) ++ s
 
-/-- 各年で検査する月日（改元日とその前日、年始・年末など） -/
+/-- Days checked in every year (era start dates, the days before them, year start and end, …) -/
 def sampleDays : List (Int × Int) :=
   [(1, 1), (1, 7), (1, 8), (1, 24), (1, 25), (4, 30), (5, 1), (7, 29), (7, 30), (12, 24),
     (12, 25), (12, 31)]
