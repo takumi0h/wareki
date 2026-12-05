@@ -173,7 +173,7 @@ theorem RealDate.valid (d : RealDate) : d.val.Valid :=
 /-- The era year of a date that exists is at least 1. -/
 theorem RealDate.one_le_eraYear (d : RealDate) {e : Era} (h : eraOf d.val = some e) :
     1 ≤ eraYear e d.val :=
-  one_le_eraYear d.valid h
+  Wareki.one_le_eraYear d.valid h
 
 /-- February 29 exists exactly in leap years. -/
 theorem feb29_isReal (y : Int) : (CalendarDate.mk y 2 29).isReal = isLeapYear y := by
