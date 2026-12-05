@@ -68,16 +68,13 @@ export function toCalendarDate(value: DateInput = Date.now()): CalendarDate | un
   if (value instanceof Date) {
     return fromDate(value, false);
   }
-  switch (typeof value) {
-    case "object":
-      return isDateLike(value)
-        ? fromDateLike(value)
-        : fromDate(new Date(value.epochMilliseconds), false);
-    case "string":
-      return fromDate(new Date(value), ISO_DATE_ONLY.test(value));
-    default:
-      return fromDate(new Date(value), false);
+  if (typeof value === "object") {
+    return isDateLike(value)
+      ? fromDateLike(value)
+      : fromDate(new Date(value.epochMilliseconds), false);
   }
+  // Strings and timestamps (a number never matches ISO_DATE_ONLY)
+  return fromDate(new Date(value), ISO_DATE_ONLY.test(String(value)));
 }
 
 function fromDate(date: Date, utc: boolean): CalendarDate | undefined {

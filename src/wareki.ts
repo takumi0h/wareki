@@ -72,7 +72,7 @@ export function wareki(value?: DateInput, opts: Options = {}): WarekiResult {
   if (date === undefined) {
     return Number.NaN;
   }
-  const suffix = opts.unit ? "年" : "";
+  const suffix = opts.unit === true ? "年" : "";
   const era = findEra(date);
   if (era === undefined) {
     return suffix ? `${date.year}${suffix}` : date.year;
