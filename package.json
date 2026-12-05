@@ -13,15 +13,15 @@
     "taisho",
     "wareki"
   ],
-  "homepage": "https://github.com/tohashi/wareki#readme",
+  "homepage": "https://github.com/takumi0h/wareki#readme",
   "bugs": {
-    "url": "https://github.com/tohashi/wareki/issues"
+    "url": "https://github.com/takumi0h/wareki/issues"
   },
   "license": "MIT",
-  "author": "tohashi",
+  "author": "takumi0h",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/tohashi/wareki.git"
+    "url": "git+https://github.com/takumi0h/wareki.git"
   },
   "files": [
     "lib"
