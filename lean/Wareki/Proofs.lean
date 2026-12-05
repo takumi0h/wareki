@@ -147,6 +147,53 @@ theorem render_later_year {d : CalendarDate} {e : Era} (h : eraOf d = some e)
   have h1 : eraYear e d ≠ 1 := fun h' => hy ((eraYear_eq_one_iff e d).mp h')
   simp [render, h, h1, yearLabel]
 
+/-! ## Dates that exist -/
+
+theorem daysInMonth_le_31 (y m : Int) : daysInMonth y m ≤ 31 := by
+  unfold daysInMonth
+  repeat' split
+  all_goals omega
+
+theorem le_daysInMonth (y m : Int) : 28 ≤ daysInMonth y m := by
+  unfold daysInMonth
+  repeat' split
+  all_goals omega
+
+/-- A date that exists is valid, so every theorem about valid dates applies to it. -/
+theorem CalendarDate.valid_of_isReal {d : CalendarDate} (h : d.isReal = true) : d.Valid := by
+  unfold CalendarDate.isReal at h
+  simp only [decide_eq_true_eq] at h
+  have := daysInMonth_le_31 d.year d.month
+  unfold CalendarDate.Valid
+  omega
+
+theorem RealDate.valid (d : RealDate) : d.val.Valid :=
+  CalendarDate.valid_of_isReal d.isReal
+
+/-- The era year of a date that exists is at least 1. -/
+theorem RealDate.one_le_eraYear (d : RealDate) {e : Era} (h : eraOf d.val = some e) :
+    1 ≤ eraYear e d.val :=
+  one_le_eraYear d.valid h
+
+/-- February 29 exists exactly in leap years. -/
+theorem feb29_isReal (y : Int) : (CalendarDate.mk y 2 29).isReal = isLeapYear y := by
+  unfold CalendarDate.isReal daysInMonth
+  cases h : isLeapYear y <;> simp
+
+theorem renderInput_of_isReal {d : CalendarDate} (h : d.isReal = true) :
+    renderInput d = render d := by
+  simp [renderInput, h]
+
+theorem renderInput_of_not_isReal {d : CalendarDate} (h : d.isReal = false) :
+    renderInput d = "NaN" := by
+  simp [renderInput, h]
+
+example : (CalendarDate.mk 2019 2 29).isReal = false := by decide
+example : (CalendarDate.mk 2020 2 29).isReal = true := by decide
+example : (CalendarDate.mk 1900 2 29).isReal = false := by decide
+example : (CalendarDate.mk 2000 2 29).isReal = true := by decide
+example : (CalendarDate.mk 2019 4 31).isReal = false := by decide
+
 /-! ## Concrete examples around era boundaries
 
 The formatted strings are checked against the TypeScript implementation through the test

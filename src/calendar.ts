@@ -7,7 +7,7 @@ export interface CalendarDate {
   readonly year: number;
   /** 1–12 */
   readonly month: number;
-  /** 1–31 */
+  /** 1 to the number of days in the month */
   readonly day: number;
 }
 
@@ -47,49 +47,38 @@ export type DateInput = string | number | Date | DateLike | InstantLike | undefi
 export const toKey = ({ year, month, day }: CalendarDate): number =>
   year * 10000 + month * 100 + day;
 
-/**
- * Date-only ISO 8601 strings (including extended years such as `+002019-05-01`), which the `Date`
- * parser interprets as UTC
- */
-// Stryker disable next-line Regex: dropping `^` only matters east of UTC (e.g. " 2019-05-01" is
-// parsed as local midnight), which the TZ=Asia/Tokyo Vitest project checks but Stryker's
-// single west-of-UTC time zone cannot.
-const ISO_DATE_ONLY = /^(?:\d{4}|[+-]\d{6})-\d{2}-\d{2}$/;
+/** Date-only ISO 8601 strings, including extended years such as `+002019-05-01` */
+const ISO_DATE_ONLY = /^([+-]\d{6}|\d{4})-(\d{2})-(\d{2})$/;
 
 /**
  * Converts the input to a calendar date. Returns `undefined` for an invalid date.
  *
- * - `"YYYY-MM-DD"` is taken as the literal date (independent of the runtime time zone)
+ * - `"YYYY-MM-DD"` is taken as the literal date (independent of the runtime time zone). A day that
+ *   does not exist, such as `"2019-02-29"`, is invalid.
  * - Temporal objects and other {@link DateLike} objects use their own (ISO) date
  * - Anything else (`Date`, timestamps, instants, other strings) uses the date in the runtime's
  *   local time
  */
 export function toCalendarDate(value: DateInput = Date.now()): CalendarDate | undefined {
   if (value instanceof Date) {
-    return fromDate(value, false);
+    return fromDate(value);
   }
   if (typeof value === "object") {
-    return isDateLike(value)
-      ? fromDateLike(value)
-      : fromDate(new Date(value.epochMilliseconds), false);
+    return isDateLike(value) ? fromDateLike(value) : fromDate(new Date(value.epochMilliseconds));
   }
-  // Strings and timestamps (a number never matches ISO_DATE_ONLY)
-  return fromDate(new Date(value), ISO_DATE_ONLY.test(String(value)));
+  // A number never matches
+  const iso = ISO_DATE_ONLY.exec(String(value));
+  return iso ? realDate(Number(iso[1]), Number(iso[2]), Number(iso[3])) : fromDate(new Date(value));
 }
 
-function fromDate(date: Date, utc: boolean): CalendarDate | undefined {
+function fromDate(date: Date): CalendarDate | undefined {
   if (Number.isNaN(date.getTime())) {
     return undefined;
   }
-  return utc
-    ? { year: date.getUTCFullYear(), month: date.getUTCMonth() + 1, day: date.getUTCDate() }
-    : { year: date.getFullYear(), month: date.getMonth() + 1, day: date.getDate() };
+  return { year: date.getFullYear(), month: date.getMonth() + 1, day: date.getDate() };
 }
 
 const isDateLike = (value: DateLike | InstantLike): value is DateLike => "year" in value;
-
-const isIntegerIn = (n: number, min: number, max: number): boolean =>
-  Number.isInteger(n) && n >= min && n <= max;
 
 function fromDateLike(value: DateLike): CalendarDate | undefined {
   let iso = value;
@@ -99,9 +88,29 @@ function fromDateLike(value: DateLike): CalendarDate | undefined {
     }
     iso = value.withCalendar("iso8601");
   }
-  const { year, month, day } = iso;
-  // Same bounds as `CalendarDate.Valid` in `lean/Wareki/Basic.lean`
-  return Number.isSafeInteger(year) && isIntegerIn(month, 1, 12) && isIntegerIn(day, 1, 31)
+  return realDate(iso.year, iso.month, iso.day);
+}
+
+/** Leap year in the proleptic Gregorian calendar (`isLeapYear` in Lean) */
+const isLeapYear = (year: number): boolean =>
+  (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+
+/** `daysInMonth` in Lean */
+function daysInMonth(year: number, month: number): number {
+  if (month === 2) {
+    return isLeapYear(year) ? 29 : 28;
+  }
+  return [4, 6, 9, 11].includes(month) ? 30 : 31;
+}
+
+const isIntegerIn = (n: number, min: number, max: number): boolean =>
+  Number.isInteger(n) && n >= min && n <= max;
+
+/** The date if it exists (`CalendarDate.isReal` in Lean), otherwise `undefined` */
+function realDate(year: number, month: number, day: number): CalendarDate | undefined {
+  return Number.isSafeInteger(year) &&
+    isIntegerIn(month, 1, 12) &&
+    isIntegerIn(day, 1, daysInMonth(year, month))
     ? { year, month, day }
     : undefined;
 }
