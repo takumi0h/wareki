@@ -20,8 +20,15 @@ describe("Temporal input", () => {
   });
 
   test("Temporal.Instant uses the runtime's local time", () => {
-    const instant = Temporal.Instant.from("2019-05-01T12:00:00Z");
-    expect(wareki(instant)).toBe(wareki(new Date(instant.epochMilliseconds)));
+    for (const hour of [0, 6, 12, 18]) {
+      const instant = Temporal.Instant.from(`2019-05-01T${String(hour).padStart(2, "0")}:00:00Z`);
+      expect(wareki(instant)).toBe(wareki(new Date(instant.epochMilliseconds)));
+    }
+    const localMidnight = Temporal.PlainDate.from("2019-05-01")
+      .toZonedDateTime(Temporal.Now.timeZoneId())
+      .toInstant();
+    expect(wareki(localMidnight)).toBe("令和元");
+    expect(wareki(localMidnight.subtract({ nanoseconds: 1 }))).toBe("平成31");
   });
 
   test("non-ISO calendars are converted to ISO", () => {

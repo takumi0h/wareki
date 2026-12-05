@@ -1,33 +1,40 @@
-import { afterEach, beforeEach, describe, expect, test } from "vitest";
+import { expect, test } from "vitest";
 import { wareki } from "../src/index.ts";
 
-// Era boundaries must not depend on the runtime time zone
-describe.each([
-  "UTC",
-  "Asia/Tokyo",
-  "America/Los_Angeles",
-  "Pacific/Kiritimati",
-  "Pacific/Pago_Pago",
-])("TZ=%s", (tz) => {
-  let original: string | undefined;
-  beforeEach(() => {
-    original = process.env.TZ;
-    process.env.TZ = tz;
-  });
-  afterEach(() => {
-    if (original === undefined) delete process.env.TZ;
-    else process.env.TZ = original;
-  });
+// Runs once per time zone (see `TIME_ZONES` in vitest.config.ts)
 
-  test("date-only strings", () => {
-    expect(wareki("2019-04-30")).toBe("平成31");
-    expect(wareki("2019-05-01")).toBe("令和元");
-    expect(wareki("1989-01-07")).toBe("昭和64");
-    expect(wareki("1989-01-08")).toBe("平成元");
-  });
+test("runs in the configured time zone", () => {
+  expect(process.env.TZ).toBe(Intl.DateTimeFormat().resolvedOptions().timeZone);
+});
 
-  test("local Date objects", () => {
-    expect(wareki(new Date(2019, 3, 30, 23, 59, 59, 999))).toBe("平成31");
-    expect(wareki(new Date(2019, 4, 1))).toBe("令和元");
-  });
+test("date-only strings do not depend on the time zone", () => {
+  expect(wareki("2019-04-30")).toBe("平成31");
+  expect(wareki("2019-05-01")).toBe("令和元");
+  expect(wareki("1989-01-07")).toBe("昭和64");
+  expect(wareki("1989-01-08")).toBe("平成元");
+});
+
+test("extended-year date-only strings are also taken literally", () => {
+  expect(wareki("+002019-04-30")).toBe("平成31");
+  expect(wareki("+002019-05-01")).toBe("令和元");
+});
+
+test("date-time strings without an offset are local times", () => {
+  expect(wareki("2019-04-30T23:30")).toBe("平成31");
+  expect(wareki("2019-05-01T00:30")).toBe("令和元");
+});
+
+test("strings that the Date parser reads as local time", () => {
+  expect(wareki(" 2019-05-01")).toBe("令和元");
+  expect(wareki("Tue 2019-04-30")).toBe("平成31");
+});
+
+test("timestamps use the local date", () => {
+  expect(wareki(new Date(2019, 3, 30, 23, 0).getTime())).toBe("平成31");
+  expect(wareki(new Date(2019, 4, 1, 1, 0).getTime())).toBe("令和元");
+});
+
+test("local Date objects use their local date", () => {
+  expect(wareki(new Date(2019, 3, 30, 23, 59, 59, 999))).toBe("平成31");
+  expect(wareki(new Date(2019, 4, 1))).toBe("令和元");
 });

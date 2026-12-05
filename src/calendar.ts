@@ -47,8 +47,14 @@ export type DateInput = string | number | Date | DateLike | InstantLike | undefi
 export const toKey = ({ year, month, day }: CalendarDate): number =>
   year * 10000 + month * 100 + day;
 
-/** Date-only ISO 8601 strings, which the `Date` parser interprets as UTC */
-const ISO_DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
+/**
+ * Date-only ISO 8601 strings (including extended years such as `+002019-05-01`), which the `Date`
+ * parser interprets as UTC
+ */
+// Stryker disable next-line Regex: dropping `^` only matters east of UTC (e.g. " 2019-05-01" is
+// parsed as local midnight), which the TZ=Asia/Tokyo Vitest project checks but Stryker's
+// single west-of-UTC time zone cannot.
+const ISO_DATE_ONLY = /^(?:\d{4}|[+-]\d{6})-\d{2}-\d{2}$/;
 
 /**
  * Converts the input to a calendar date. Returns `undefined` for an invalid date.
@@ -59,17 +65,28 @@ const ISO_DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
  *   local time
  */
 export function toCalendarDate(value: DateInput = Date.now()): CalendarDate | undefined {
-  if (typeof value === "object" && !(value instanceof Date)) {
-    return isDateLike(value) ? fromDateLike(value) : toCalendarDate(value.epochMilliseconds);
+  if (value instanceof Date) {
+    return fromDate(value, false);
   }
-  const date = value instanceof Date ? value : new Date(value);
+  switch (typeof value) {
+    case "object":
+      return isDateLike(value)
+        ? fromDateLike(value)
+        : fromDate(new Date(value.epochMilliseconds), false);
+    case "string":
+      return fromDate(new Date(value), ISO_DATE_ONLY.test(value));
+    default:
+      return fromDate(new Date(value), false);
+  }
+}
+
+function fromDate(date: Date, utc: boolean): CalendarDate | undefined {
   if (Number.isNaN(date.getTime())) {
     return undefined;
   }
-  if (typeof value === "string" && ISO_DATE_ONLY.test(value)) {
-    return { year: date.getUTCFullYear(), month: date.getUTCMonth() + 1, day: date.getUTCDate() };
-  }
-  return { year: date.getFullYear(), month: date.getMonth() + 1, day: date.getDate() };
+  return utc
+    ? { year: date.getUTCFullYear(), month: date.getUTCMonth() + 1, day: date.getUTCDate() }
+    : { year: date.getFullYear(), month: date.getMonth() + 1, day: date.getDate() };
 }
 
 const isDateLike = (value: DateLike | InstantLike): value is DateLike => "year" in value;

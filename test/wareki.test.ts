@@ -111,6 +111,16 @@ describe("findEra / toWarekiParts", () => {
     expect(ERAS.every((era) => Object.isFrozen(era) && Object.isFrozen(era.start))).toBe(true);
   });
 
+  test("ERAS contents", () => {
+    expect(ERAS.map(({ code, name, start }) => [code, name, start])).toEqual([
+      ["reiwa", "令和", { year: 2019, month: 5, day: 1 }],
+      ["heisei", "平成", { year: 1989, month: 1, day: 8 }],
+      ["showa", "昭和", { year: 1926, month: 12, day: 25 }],
+      ["taisho", "大正", { year: 1912, month: 7, day: 30 }],
+      ["meiji", "明治", { year: 1868, month: 1, day: 25 }],
+    ]);
+  });
+
   test("findEra", () => {
     expect(findEra({ year: 1989, month: 1, day: 7 })?.code).toBe("showa");
     expect(findEra({ year: 1989, month: 1, day: 8 })?.code).toBe("heisei");

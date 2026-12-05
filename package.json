@@ -55,7 +55,8 @@
     "proof": "cd lean && lake build",
     "proof:vectors": "cd lean && lake exe gen-vectors > vectors.json",
     "prepublishOnly": "pnpm build",
-    "attw": "attw --pack . --profile node16"
+    "attw": "attw --pack . --profile node16",
+    "test:mutation": "stryker run"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
