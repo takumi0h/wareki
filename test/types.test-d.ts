@@ -1,5 +1,5 @@
 import { describe, expectTypeOf, test } from "vitest";
-import wareki, {
+import {
   type CalendarDate,
   type DateInput,
   type Era,
@@ -9,6 +9,7 @@ import wareki, {
   toCalendarDate,
   toWarekiParts,
   type WarekiParts,
+  wareki,
   type WarekiResult,
 } from "../src/index.ts";
 import type { Temporal } from "temporal-polyfill";

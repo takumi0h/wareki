@@ -5,5 +5,13 @@
     "correctness": "error",
     "suspicious": "warn"
   },
-  "ignorePatterns": ["lib", "coverage", "lean"]
+  "ignorePatterns": ["lib", "coverage", "lean"],
+  "rules": {
+    "vitest/expect-expect": [
+      "error",
+      {
+        "assertFunctionNames": ["expect", "expectTypeOf", "fc.assert"]
+      }
+    ]
+  }
 }

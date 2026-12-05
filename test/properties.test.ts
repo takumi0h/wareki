@@ -2,7 +2,7 @@
  * Property-based tests: the theorems proved in `lean/Wareki/Proofs.lean`, checked against the
  * TypeScript implementation on random inputs.
  */
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, test } from "vitest";
 import {
   type CalendarDate,
@@ -14,6 +14,11 @@ import {
 } from "../src/index.ts";
 
 const MEIJI_START = 18680125;
+
+const pad = (n: number, width: number): string => String(n).padStart(width, "0");
+
+const iso = ({ year, month, day }: CalendarDate): string =>
+  `${pad(year, 4)}-${pad(month, 2)}-${pad(day, 2)}`;
 
 const key = ({ year, month, day }: CalendarDate): number => year * 10000 + month * 100 + day;
 
@@ -52,11 +57,8 @@ describe("properties proved in Lean", () => {
         const era = findEra(date);
         fc.pre(era !== undefined);
         expect(key(era.start)).toBeLessThanOrEqual(key(date));
-        for (const other of ERAS) {
-          if (key(other.start) <= key(date)) {
-            expect(ord(other)).toBeLessThanOrEqual(ord(era));
-          }
-        }
+        const started = ERAS.filter((other) => key(other.start) <= key(date));
+        expect(Math.max(...started.map(ord))).toBe(ord(era));
       }),
     );
   });
@@ -89,22 +91,15 @@ describe("properties proved in Lean", () => {
     fc.assert(
       fc.property(anyDate, (date) => {
         const era = findEra(date);
-        if (era === undefined) {
-          expect(wareki(date)).toBe(date.year);
-          return;
-        }
-        const eraYear = date.year - era.start.year + 1;
-        expect(wareki(date)).toBe(`${era.name}${eraYear === 1 ? "元" : String(eraYear)}`);
+        const eraYear = era && date.year - era.start.year + 1;
+        const expected = era ? `${era.name}${eraYear === 1 ? "元" : String(eraYear)}` : date.year;
+        expect(wareki(date)).toBe(expected);
       }),
     );
   });
 });
 
 describe("agreement between input forms", () => {
-  const pad = (n: number, width: number): string => String(n).padStart(width, "0");
-  const iso = ({ year, month, day }: CalendarDate): string =>
-    `${pad(year, 4)}-${pad(month, 2)}-${pad(day, 2)}`;
-
   test("ISO strings and plain objects agree", () => {
     fc.assert(
       fc.property(validDate(1000, 9999), (date) => {
