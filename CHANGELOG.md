@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Lean: leap years, days per month and `RealDate` (dates that exist), Mathlib order theory (`Monotone` era lookup), and Plausible property tests run by `lake test`
 - Temporal support: `Temporal.PlainDate`, `PlainDateTime`, `ZonedDateTime` (its own date, non-ISO calendars converted to ISO) and `Temporal.Instant` (local date), plus plain `{ year, month, day }` objects; types `DateLike` and `InstantLike`
 - Property-based tests with fast-check, including agreement with ICU's Japanese calendar
 - Every test runs in five time zones (Vitest projects)
@@ -29,15 +30,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Breaking:** only dates that exist are accepted. `"2019-02-29"`, `"2019-04-31"` and `{ year: 2019, month: 2, day: 30 }` return `NaN` instead of rolling over into the next month
 - **Breaking:** ESM-only (`lib/index.js`). CommonJS code can still `require("wareki")` on Node.js 22.12+ (`require(esm)`); the function is the `default` property, as before
 - Split the source into `calendar` / `eras` / `wareki` modules and compare dates as calendar dates (year, month, day)
-- Build with tsdown (ESM `lib/index.js` + CJS `lib/index.cjs` + type declarations, checked by publint) instead of two `tsc` configurations
+- Build with tsdown (type declarations, checked by publint and arethetypeswrong) instead of two `tsc` configurations
 - Updated to TypeScript 7, Vitest 5, oxlint / oxfmt and pnpm 12
 - **Breaking:** requires Node.js 22.12 or later
 - Migrated from npm to pnpm
 - Replaced CircleCI with GitHub Actions
 - Replaced ESLint + Prettier with oxlint + oxfmt
 - Updated TypeScript target to ES2022
+- Package metadata points at takumi0h/wareki
 
 ### Fixed
 

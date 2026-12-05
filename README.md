@@ -35,6 +35,7 @@ Called without arguments, it converts the current date.
 ### How dates are interpreted
 
 - `"YYYY-MM-DD"` strings are taken as the literal calendar date, independent of the runtime time zone.
+  Only dates that exist are accepted: `wareki("2019-02-29")` is `NaN`.
 - `Temporal.PlainDate`, `Temporal.PlainDateTime` and `Temporal.ZonedDateTime` use their own date
   (a `ZonedDateTime` in its own time zone). Non-ISO calendars are converted to ISO.
   Plain `{ year, month, day }` objects work the same way.
@@ -77,11 +78,17 @@ ERAS.map((era) => era.name);
 | `one_le_eraYear` / `eraYear_eq_one_iff` | The era year is at least 1, and is 1 ("元") only in the year the era started                     |
 | `render_first_year` and others          | Properties of the formatted output ("元" for the first year, Gregorian year before Meiji)        |
 
-The TypeScript implementation is checked against test vectors (`lean/vectors.json`, about 3,000 cases) printed by the Lean reference implementation.
+`RealDate` is a type whose values are guaranteed to be dates that exist. `lean/WarekiTest` adds
+property-based checks with [Plausible](https://github.com/leanprover-community/plausible), run by `lake test`,
+including a conjecture it refutes (no era lasts more than 64 years; Reiwa 65 is 2083).
+
+The TypeScript implementation is checked against test vectors (`lean/vectors.json`, about 4,300 cases, including days that do not exist) printed by the Lean reference implementation.
 
 ```sh
-# Check the proofs (requires elan)
+# Check the proofs (requires elan; Mathlib's cache: cd lean && lake exe cache get)
 pnpm proof
+# Plausible checks
+cd lean && lake test
 # Regenerate the test vectors
 pnpm proof:vectors
 ```
