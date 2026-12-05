@@ -1,0 +1,3 @@
+# Supply-chain hardening: do not install versions published less than a day ago.
+# Most malicious releases are detected and unpublished within hours.
+minimumReleaseAge: 1440 # minutes

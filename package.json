@@ -54,29 +54,25 @@
     "format:check": "oxfmt --check",
     "proof": "cd lean && lake build",
     "proof:vectors": "cd lean && lake exe gen-vectors > vectors.json",
-    "prepare": "husky",
-    "prepublishOnly": "pnpm build"
+    "prepublishOnly": "pnpm build",
+    "attw": "attw --pack . --profile node16",
+    "test:mutation": "stryker run"
   },
   "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
+    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/vitest-runner": "^10.1.1",
     "@types/node": "^24.0.0",
     "@vitest/coverage-v8": "^5.1.2",
-    "husky": "^9.1.7",
-    "lint-staged": "^17.6.3",
+    "fast-check": "^4.11.0",
     "oxfmt": "^0.81.0",
     "oxlint": "^1.96.0",
+    "oxlint-tsgolint": "^7.0.2009",
     "publint": "^0.3.25",
+    "temporal-polyfill": "^1.0.9",
     "tsdown": "^0.23.8",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
-  },
-  "lint-staged": {
-    "*.ts": [
-      "oxlint --fix",
-      "oxfmt"
-    ],
-    "*.{json,md,yml,yaml}": [
-      "oxfmt"
-    ]
   },
   "engines": {
     "node": ">=22.12.0"

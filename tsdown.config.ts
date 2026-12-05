@@ -10,6 +10,7 @@ const config: UserConfig = defineConfig({
   sourcemap: true,
   clean: true,
   publint: true,
+  attw: { profile: "node16", level: "error" },
 });
 
 export default config;
