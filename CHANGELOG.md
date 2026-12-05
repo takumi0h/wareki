@@ -20,13 +20,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - JSDoc documentation
 - GitHub Actions CI with matrix testing (Node.js 22, 24, 26) and a Lean proof-check job
 - Codecov coverage reporting
-- Pre-commit hooks with Husky + lint-staged
 
 ### Changed
 
 - Split the source into `calendar` / `eras` / `wareki` modules and compare dates as calendar dates (year, month, day)
 - Build with tsdown (ESM `lib/index.js` + CJS `lib/index.cjs` + type declarations, checked by publint) instead of two `tsc` configurations
-- Updated to TypeScript 7, Vitest 5, oxlint / oxfmt, lint-staged 17 and pnpm 12
+- Updated to TypeScript 7, Vitest 5, oxlint / oxfmt and pnpm 12
 - **Breaking:** requires Node.js 22.12 or later
 - Migrated from npm to pnpm
 - Replaced CircleCI with GitHub Actions
@@ -42,6 +41,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
+- Husky + lint-staged pre-commit hooks (lint and formatting are enforced in CI)
 - `tsconfig.esm.json` / `tsconfig.cjs.json` (replaced by tsdown)
 - Babel configuration (unused)
 - TSLint configuration (deprecated)
