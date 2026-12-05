@@ -1,0 +1,162 @@
+/**
+ * Property-based tests: the theorems proved in `lean/Wareki/Proofs.lean`, checked against the
+ * TypeScript implementation on random inputs.
+ */
+import fc from "fast-check";
+import { describe, expect, test } from "vitest";
+import {
+  type CalendarDate,
+  ERAS,
+  type Era,
+  findEra,
+  toCalendarDate,
+  wareki,
+} from "../src/index.ts";
+
+const MEIJI_START = 18680125;
+
+const key = ({ year, month, day }: CalendarDate): number => year * 10000 + month * 100 + day;
+
+/** Chronological position of an era (`Era.ord` in Lean): Meiji = 0, …, Reiwa = 4 */
+const ord = (era: Era): number => ERAS.length - 1 - ERAS.indexOf(era);
+
+/** `CalendarDate.Valid` in Lean */
+const validDate = (minYear = -9999, maxYear = 9999): fc.Arbitrary<CalendarDate> =>
+  fc.record({
+    year: fc.integer({ min: minYear, max: maxYear }),
+    month: fc.integer({ min: 1, max: 12 }),
+    day: fc.integer({ min: 1, max: 31 }),
+  });
+
+/** Mostly dates around the Meiji–Reiwa range, sometimes far away */
+const anyDate = fc.oneof({ weight: 4, arbitrary: validDate(1850, 2100) }, validDate());
+
+const lexLe = (a: CalendarDate, b: CalendarDate): boolean =>
+  a.year < b.year ||
+  (a.year === b.year && (a.month < b.month || (a.month === b.month && a.day <= b.day)));
+
+describe("properties proved in Lean", () => {
+  test("key_le_iff_lexLe: key order is chronological order", () => {
+    fc.assert(fc.property(anyDate, anyDate, (a, b) => key(a) <= key(b) === lexLe(a, b)));
+  });
+
+  test("eraOfKey_eq_none_iff: no era exactly before Meiji", () => {
+    fc.assert(
+      fc.property(anyDate, (date) => (findEra(date) === undefined) === key(date) < MEIJI_START),
+    );
+  });
+
+  test("eraOf_eq_some_iff: the newest era that started on or before the date", () => {
+    fc.assert(
+      fc.property(anyDate, (date) => {
+        const era = findEra(date);
+        fc.pre(era !== undefined);
+        expect(key(era.start)).toBeLessThanOrEqual(key(date));
+        for (const other of ERAS) {
+          if (key(other.start) <= key(date)) {
+            expect(ord(other)).toBeLessThanOrEqual(ord(era));
+          }
+        }
+      }),
+    );
+  });
+
+  test("eraOf_mono: eras never go backwards", () => {
+    fc.assert(
+      fc.property(anyDate, anyDate, (a, b) => {
+        const [earlier, later] = key(a) <= key(b) ? [a, b] : [b, a];
+        const e1 = findEra(earlier);
+        const e2 = findEra(later);
+        fc.pre(e1 !== undefined && e2 !== undefined);
+        expect(ord(e1)).toBeLessThanOrEqual(ord(e2));
+      }),
+    );
+  });
+
+  test("one_le_eraYear / eraYear_eq_one_iff", () => {
+    fc.assert(
+      fc.property(anyDate, (date) => {
+        const era = findEra(date);
+        fc.pre(era !== undefined);
+        const eraYear = date.year - era.start.year + 1;
+        expect(eraYear).toBeGreaterThanOrEqual(1);
+        expect(eraYear === 1).toBe(date.year === era.start.year);
+      }),
+    );
+  });
+
+  test("render_of_none / render_first_year / render_later_year", () => {
+    fc.assert(
+      fc.property(anyDate, (date) => {
+        const era = findEra(date);
+        if (era === undefined) {
+          expect(wareki(date)).toBe(date.year);
+          return;
+        }
+        const eraYear = date.year - era.start.year + 1;
+        expect(wareki(date)).toBe(`${era.name}${eraYear === 1 ? "元" : String(eraYear)}`);
+      }),
+    );
+  });
+});
+
+describe("agreement between input forms", () => {
+  const pad = (n: number, width: number): string => String(n).padStart(width, "0");
+  const iso = ({ year, month, day }: CalendarDate): string =>
+    `${pad(year, 4)}-${pad(month, 2)}-${pad(day, 2)}`;
+
+  test("ISO strings and plain objects agree", () => {
+    fc.assert(
+      fc.property(validDate(1000, 9999), (date) => {
+        const parsed = toCalendarDate(iso(date));
+        fc.pre(parsed !== undefined && key(parsed) === key(date)); // skip rolled-over days (Feb 30)
+        expect(wareki(iso(date))).toBe(wareki(date));
+      }),
+    );
+  });
+
+  test("Date objects use their local date", () => {
+    fc.assert(
+      fc.property(fc.date({ noInvalidDate: true }), (date) => {
+        const local = { year: date.getFullYear(), month: date.getMonth() + 1, day: date.getDate() };
+        expect(wareki(date)).toBe(wareki(local));
+      }),
+    );
+  });
+});
+
+describe("agreement with ICU's Japanese calendar (Intl)", () => {
+  // ICU starts Meiji in 1868-10-23 and switched to the Gregorian calendar in 1873,
+  // so the two only agree from 1873 on.
+  const format = new Intl.DateTimeFormat("ja-JP-u-ca-japanese", {
+    era: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+
+  test("era and era year", () => {
+    fc.assert(
+      fc.property(
+        fc.date({
+          min: new Date("1873-01-01T00:00:00Z"),
+          max: new Date("2100-12-31T00:00:00Z"),
+          noInvalidDate: true,
+        }),
+        (date) => {
+          const parts = format.formatToParts(date);
+          const icu = parts
+            .filter(({ type }) => type === "era" || type === "year")
+            .map(({ value }) => value)
+            .join("");
+          const ours = wareki({
+            year: date.getUTCFullYear(),
+            month: date.getUTCMonth() + 1,
+            day: date.getUTCDate(),
+          });
+          expect(ours).toBe(icu);
+        },
+      ),
+      { numRuns: 1000 },
+    );
+  });
+});
