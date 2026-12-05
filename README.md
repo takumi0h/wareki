@@ -87,9 +87,21 @@ pnpm proof:vectors
 
 ```sh
 pnpm install
-pnpm test          # vitest
+pnpm test          # Vitest: unit, property-based (fast-check) and type tests, in 5 time zones
+pnpm test:mutation # Stryker mutation testing (100% mutation score required)
 pnpm check         # type check (TypeScript 7)
-pnpm lint          # oxlint
+pnpm lint          # oxlint, including type-aware rules (tsgolint)
 pnpm format        # oxfmt
-pnpm build         # tsdown (ESM + CJS + type declarations)
+pnpm build         # tsdown (ESM + CJS + type declarations), checked by publint and arethetypeswrong
 ```
+
+### Testing strategy
+
+- **Formal proofs** (`lean/`): the conversion rules are proved correct in Lean 4.
+- **Conformance vectors** (`test/vectors.test.ts`): the TypeScript code is compared with the Lean reference implementation.
+- **Property-based tests** (`test/properties.test.ts`): the Lean theorems are checked against the TypeScript code on random inputs with [fast-check](https://fast-check.dev/), and the results are compared with ICU's Japanese calendar (`Intl`).
+- **Time zones**: every test runs in UTC, Asia/Tokyo, America/Los_Angeles, Pacific/Kiritimati (UTC+14) and Pacific/Pago_Pago (UTC−11) as separate Vitest projects.
+- **Type tests** (`test/*.test-d.ts`): the public types are checked with `expectTypeOf`.
+- **Mutation testing**: [Stryker](https://stryker-mutator.io/) changes the source in small ways and checks that some test fails for each change.
+
+pnpm refuses to install package versions published less than a day ago (`minimumReleaseAge`), and Dependabot waits for the same period.
