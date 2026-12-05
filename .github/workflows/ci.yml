@@ -67,6 +67,8 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           lake-package-directory: lean
+          # Plausible checks (WarekiTest); Mathlib's build cache is fetched automatically
+          test: true
       - name: Check test vectors are up to date
         working-directory: lean
         run: |

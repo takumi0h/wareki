@@ -1,6 +1,7 @@
 name = "wareki"
 version = "0.1.0"
 defaultTargets = ["Wareki", "gen-vectors"]
+testDriver = "WarekiTest"
 
 [[lean_lib]]
 name = "Wareki"
@@ -8,3 +9,16 @@ name = "Wareki"
 [[lean_exe]]
 name = "gen-vectors"
 root = "Main"
+
+[[lean_lib]]
+name = "WarekiTest"
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.36.0"
+
+[[require]]
+name = "plausible"
+git = "https://github.com/leanprover-community/plausible"
+rev = "v4.36.0"
