@@ -22,6 +22,25 @@ structure CalendarDate where
 def CalendarDate.Valid (d : CalendarDate) : Prop :=
   1 ≤ d.month ∧ d.month ≤ 12 ∧ 1 ≤ d.day ∧ d.day ≤ 31
 
+/-- Leap year in the proleptic Gregorian calendar -/
+def isLeapYear (y : Int) : Bool :=
+  (y % 4 == 0 && y % 100 != 0) || y % 400 == 0
+
+/-- Number of days in a month -/
+def daysInMonth (y m : Int) : Int :=
+  if m = 2 then (if isLeapYear y then 29 else 28)
+  else if m = 4 ∨ m = 6 ∨ m = 9 ∨ m = 11 then 30
+  else 31
+
+/-- The date exists in the proleptic Gregorian calendar (stronger than `Valid`) -/
+def CalendarDate.isReal (d : CalendarDate) : Bool :=
+  decide (1 ≤ d.month ∧ d.month ≤ 12 ∧ 1 ≤ d.day ∧ d.day ≤ daysInMonth d.year d.month)
+
+/-- A date that is guaranteed by its type to exist -/
+structure RealDate where
+  val : CalendarDate
+  isReal : val.isReal = true
+
 /-- Lexicographic (chronological) order on dates -/
 def CalendarDate.LexLe (a b : CalendarDate) : Prop :=
   a.year < b.year ∨ (a.year = b.year ∧ (a.month < b.month ∨ (a.month = b.month ∧ a.day ≤ b.day)))
@@ -96,5 +115,10 @@ def render (d : CalendarDate) : String :=
   match eraOf d with
   | some e => e.name ++ yearLabel (eraYear e d)
   | none => toString d.year
+
+/-- The result for any input: `render` for dates that exist, `"NaN"` otherwise
+(`String(wareki(…))` in TypeScript). -/
+def renderInput (d : CalendarDate) : String :=
+  if d.isReal then render d else "NaN"
 
 end Wareki

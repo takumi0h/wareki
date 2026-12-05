@@ -36,6 +36,17 @@ const validDate = (minYear = -9999, maxYear = 9999): fc.Arbitrary<CalendarDate> 
 /** Mostly dates around the Meiji–Reiwa range, sometimes far away */
 const anyDate = fc.oneof({ weight: 4, arbitrary: validDate(1850, 2100) }, validDate());
 
+/** Days in a month, computed with `Date` independently of the implementation */
+const daysInMonthOracle = (year: number, month: number): number => {
+  const date = new Date(0);
+  date.setUTCFullYear(year, month, 0); // day 0 of the next month = last day of this month
+  return date.getUTCDate();
+};
+
+/** Whether the date exists (`CalendarDate.isReal` in Lean) */
+const exists = ({ year, month, day }: CalendarDate): boolean =>
+  day <= daysInMonthOracle(year, month);
+
 const lexLe = (a: CalendarDate, b: CalendarDate): boolean =>
   a.year < b.year ||
   (a.year === b.year && (a.month < b.month || (a.month === b.month && a.day <= b.day)));
@@ -87,13 +98,13 @@ describe("properties proved in Lean", () => {
     );
   });
 
-  test("render_of_none / render_first_year / render_later_year", () => {
+  test("renderInput: render for dates that exist, NaN otherwise", () => {
     fc.assert(
       fc.property(anyDate, (date) => {
         const era = findEra(date);
         const eraYear = era && date.year - era.start.year + 1;
-        const expected = era ? `${era.name}${eraYear === 1 ? "元" : String(eraYear)}` : date.year;
-        expect(wareki(date)).toBe(expected);
+        const rendered = era ? `${era.name}${eraYear === 1 ? "元" : String(eraYear)}` : date.year;
+        expect(wareki(date)).toBe(exists(date) ? rendered : Number.NaN);
       }),
     );
   });
@@ -103,8 +114,7 @@ describe("agreement between input forms", () => {
   test("ISO strings and plain objects agree", () => {
     fc.assert(
       fc.property(validDate(1000, 9999), (date) => {
-        const parsed = toCalendarDate(iso(date));
-        fc.pre(parsed !== undefined && key(parsed) === key(date)); // skip rolled-over days (Feb 30)
+        expect(toCalendarDate(iso(date))).toEqual(exists(date) ? date : undefined);
         expect(wareki(iso(date))).toBe(wareki(date));
       }),
     );

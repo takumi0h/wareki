@@ -41,6 +41,31 @@ describe("wareki", () => {
     expect(wareki(new Date(2019, 4, 1, 0, 0, 0))).toBe("令和元");
   });
 
+  test.each([
+    ["2019-02-28", "平成31"],
+    ["2019-02-29", NaN],
+    ["2020-02-29", "令和2"],
+    ["1900-02-29", NaN],
+    ["2000-02-29", "平成12"],
+    ["2019-04-30", "平成31"],
+    ["2019-04-31", NaN],
+    ["2019-12-31", "令和元"],
+    ["2019-12-32", NaN],
+    ["2019-00-10", NaN],
+    ["2019-13-01", NaN],
+    ["x2019-05-01", NaN],
+    ["2019-05-01x", NaN],
+  ])("only dates that exist: %s -> %s", (input, expected) => {
+    expect(wareki(input)).toBe(expected);
+  });
+
+  test("plain objects must be dates that exist", () => {
+    expect(wareki({ year: 2019, month: 2, day: 29 })).toBe(NaN);
+    expect(wareki({ year: 2020, month: 2, day: 29 })).toBe("令和2");
+    expect(wareki({ year: 2019, month: 6, day: 31 })).toBe(NaN);
+    expect(wareki({ year: 2019, month: 7, day: 31 })).toBe("令和元");
+  });
+
   test("invalid date returns NaN", () => {
     expect(wareki("invalid")).toBe(NaN);
     expect(wareki("20180101")).toBe(NaN);

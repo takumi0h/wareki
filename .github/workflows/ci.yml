@@ -33,6 +33,10 @@ jobs:
       - run: pnpm check
       - run: pnpm test:coverage
       - run: pnpm build
+      - name: Smoke-test the built package from ESM and CommonJS (require(esm))
+        run: |
+          node --input-type=module -e 'import w from "wareki"; if (w("2019-05-01") !== "令和元") process.exit(1)'
+          node --input-type=commonjs -e 'const { default: w, wareki } = require("wareki"); if (w !== wareki || w("2019-05-01") !== "令和元") process.exit(1)'
       - uses: codecov/codecov-action@v7
         if: matrix.node-version == 24
         with:
@@ -63,6 +67,8 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           lake-package-directory: lean
+          # Plausible checks (WarekiTest); Mathlib's build cache is fetched automatically
+          test: true
       - name: Check test vectors are up to date
         working-directory: lean
         run: |
