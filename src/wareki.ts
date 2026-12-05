@@ -54,7 +54,7 @@ export function toWarekiParts(value?: DateInput): WarekiParts | undefined {
 /**
  * Converts a Gregorian date to a Japanese era year (wareki).
  *
- * @param value - The date to convert (ISO string, timestamp or `Date`). Defaults to now
+ * @param value - The date to convert (ISO string, timestamp, `Date` or Temporal object). Defaults to now
  * @param opts - Options
  * @returns The era year as a string. Before Meiji, the Gregorian year as a number (a string with
  *   `unit`). `NaN` for an invalid date

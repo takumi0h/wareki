@@ -32,7 +32,17 @@ Called without arguments, it converts the current date.
 ### How dates are interpreted
 
 - `"YYYY-MM-DD"` strings are taken as the literal calendar date, independent of the runtime time zone.
-- `Date` objects, timestamps and other strings use the date in the runtime's local time.
+- `Temporal.PlainDate`, `Temporal.PlainDateTime` and `Temporal.ZonedDateTime` use their own date
+  (a `ZonedDateTime` in its own time zone). Non-ISO calendars are converted to ISO.
+  Plain `{ year, month, day }` objects work the same way.
+- `Date` objects, timestamps, `Temporal.Instant` and other strings use the date in the runtime's local time.
+
+```js
+wareki(Temporal.PlainDate.from("2019-05-01"));
+// -> "令和元"
+wareki(Temporal.Instant.from("2019-04-30T15:00:00Z").toZonedDateTimeISO("Asia/Tokyo"));
+// -> "令和元"
+```
 
 ### Other APIs
 
