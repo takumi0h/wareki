@@ -10,6 +10,9 @@ npm install wareki
 
 ## Usage
 
+The package is ESM-only. On Node.js 22.12+ it can also be loaded with `require()`:
+`const { default: wareki } = require("wareki")`.
+
 ```js
 import wareki from "wareki";
 
@@ -92,7 +95,7 @@ pnpm test:mutation # Stryker mutation testing (100% mutation score required)
 pnpm check         # type check (TypeScript 7)
 pnpm lint          # oxlint, including type-aware rules (tsgolint)
 pnpm format        # oxfmt
-pnpm build         # tsdown (ESM + CJS + type declarations), checked by publint and arethetypeswrong
+pnpm build         # tsdown (ESM + type declarations), checked by publint and arethetypeswrong
 ```
 
 ### Testing strategy
