@@ -1,15 +1,15 @@
 import Wareki.Basic
 
 /-!
-# 和暦変換の性質の証明
+# Proofs of properties of the wareki conversion
 -/
 
 namespace Wareki
 
-/-! ## 暦日とキー -/
+/-! ## Dates and keys -/
 
-/-- 妥当な暦日では、キーの大小と暦日の辞書式順序が一致する。
-したがって元号判定をキーの比較で行ってよい。 -/
+/-- For valid dates, key order coincides with chronological order,
+so eras can be looked up by comparing keys. -/
 theorem key_le_iff_lexLe {a b : CalendarDate} (ha : a.Valid) (hb : b.Valid) :
     a.key ≤ b.key ↔ a.LexLe b := by
   unfold CalendarDate.Valid at ha hb
@@ -20,7 +20,7 @@ theorem key_le_iff_lexLe {a b : CalendarDate} (ha : a.Valid) (hb : b.Valid) :
   · intro h
     omega
 
-/-- 妥当な暦日では、キーが等しいことと暦日が等しいことは同値。 -/
+/-- For valid dates, equal keys mean equal dates. -/
 theorem key_inj {a b : CalendarDate} (ha : a.Valid) (hb : b.Valid) (h : a.key = b.key) :
     a = b := by
   obtain ⟨y₁, m₁, d₁⟩ := a
@@ -29,16 +29,16 @@ theorem key_inj {a b : CalendarDate} (ha : a.Valid) (hb : b.Valid) (h : a.key = 
   simp only [CalendarDate.mk.injEq]
   omega
 
-/-- 改元日はすべて妥当な暦日 -/
+/-- Every era start date is a valid date -/
 theorem start_valid (e : Era) : e.start.Valid := by
   unfold CalendarDate.Valid
   cases e <;> decide
 
-/-- 元号の期間は改元日から始まる -/
+/-- An era's span begins on its start date -/
 theorem inRange_start (e : Era) : e.InRange e.start.key := by
   cases e <;> simp only [Era.InRange] <;> decide
 
-/-! ## 元号判定の正しさ -/
+/-! ## Correctness of era lookup -/
 
 theorem eraOfKey_of_inRange {e : Era} {k : Int} (h : e.InRange k) : eraOfKey k = some e := by
   cases e <;> simp only [Era.InRange] at h <;> unfold eraOfKey <;> (repeat' split) <;>
@@ -50,11 +50,11 @@ theorem inRange_of_eraOfKey {e : Era} {k : Int} (h : eraOfKey k = some e) : e.In
   all_goals cases h
   all_goals (simp only [Era.InRange]; omega)
 
-/-- **正しさ**: `eraOfKey` が元号 `e` を返すのは、キーが `e` の期間内にあるときに限る。 -/
+/-- **Correctness**: `eraOfKey` returns `e` exactly when the key lies within `e`'s span. -/
 theorem eraOfKey_eq_some_iff (k : Int) (e : Era) : eraOfKey k = some e ↔ e.InRange k :=
   ⟨inRange_of_eraOfKey, eraOfKey_of_inRange⟩
 
-/-- 明治より前でだけ元号が無い。 -/
+/-- There is no era exactly before Meiji. -/
 theorem eraOfKey_eq_none_iff (k : Int) : eraOfKey k = none ↔ k < 18680125 := by
   unfold eraOfKey
   constructor
@@ -65,12 +65,12 @@ theorem eraOfKey_eq_none_iff (k : Int) : eraOfKey k = none ↔ k < 18680125 := b
     repeat' split
     all_goals (first | rfl | omega)
 
-/-- **一意性**: 元号の期間は互いに重ならない。 -/
+/-- **Uniqueness**: era spans do not overlap. -/
 theorem inRange_unique {e₁ e₂ : Era} {k : Int} (h₁ : e₁.InRange k) (h₂ : e₂.InRange k) :
     e₁ = e₂ :=
   Option.some.inj ((eraOfKey_of_inRange h₁).symm.trans (eraOfKey_of_inRange h₂))
 
-/-- **網羅性**: 明治以降のどの日もいずれかの元号の期間に入る。 -/
+/-- **Exhaustiveness**: every day from Meiji on lies in some era's span. -/
 theorem exists_inRange {k : Int} (h : 18680125 ≤ k) : ∃ e : Era, e.InRange k := by
   cases hk : eraOfKey k with
   | none =>
@@ -78,7 +78,7 @@ theorem exists_inRange {k : Int} (h : 18680125 ≤ k) : ∃ e : Era, e.InRange k
     omega
   | some e => exact ⟨e, inRange_of_eraOfKey hk⟩
 
-/-- `eraOf` は「改元日がその日以前である元号のうち最も新しいもの」を返す。 -/
+/-- `eraOf` returns the newest era that started on or before the date. -/
 theorem eraOf_eq_some_iff (d : CalendarDate) (e : Era) :
     eraOf d = some e ↔
       e.start.key ≤ d.key ∧ ∀ e' : Era, e'.start.key ≤ d.key → e'.ord ≤ e.ord := by
@@ -91,7 +91,7 @@ theorem eraOf_eq_some_iff (d : CalendarDate) (e : Era) :
     · cases e <;> cases e' <;>
         simp only [Era.InRange, Era.ord, Era.start, CalendarDate.key] at h h' ⊢ <;> omega
   · intro ⟨h, h'⟩
-    -- 含意を選言に直して omega で扱えるようにする
+    -- Turn the implications into disjunctions so that omega can use them
     have later : ∀ e' : Era, ¬(e'.start.key ≤ d.key) ∨ e'.ord ≤ e.ord := fun e' =>
       if hc : e'.start.key ≤ d.key then Or.inr (h' e' hc) else Or.inl hc
     have ht := later .taisho
@@ -101,11 +101,11 @@ theorem eraOf_eq_some_iff (d : CalendarDate) (e : Era) :
     cases e <;>
       simp only [Era.InRange, Era.ord, Era.start, CalendarDate.key] at h ht hs hh hr ⊢ <;> omega
 
-/-- 改元日にはその元号になる。 -/
+/-- An era's start date belongs to that era. -/
 theorem eraOf_start (e : Era) : eraOf e.start = some e :=
   eraOfKey_of_inRange (inRange_start e)
 
-/-- **単調性**: 時間が進むと元号は戻らない。 -/
+/-- **Monotonicity**: eras never go backwards in time. -/
 theorem eraOfKey_mono {k₁ k₂ : Int} {e₁ e₂ : Era} (hk : k₁ ≤ k₂)
     (h₁ : eraOfKey k₁ = some e₁) (h₂ : eraOfKey k₂ = some e₂) : e₁.ord ≤ e₂.ord := by
   have r₁ := inRange_of_eraOfKey h₁
@@ -116,9 +116,9 @@ theorem eraOf_mono {d₁ d₂ : CalendarDate} {e₁ e₂ : Era} (hd : d₁.key �
     (h₁ : eraOf d₁ = some e₁) (h₂ : eraOf d₂ = some e₂) : e₁.ord ≤ e₂.ord :=
   eraOfKey_mono hd h₁ h₂
 
-/-! ## 元号年 -/
+/-! ## Era years -/
 
-/-- 妥当な暦日なら元号年は 1 以上（「0 年」や負の年は出ない）。 -/
+/-- For a valid date the era year is at least 1 (never year 0 or negative). -/
 theorem one_le_eraYear {d : CalendarDate} {e : Era} (hd : d.Valid) (h : eraOf d = some e) :
     1 ≤ eraYear e d := by
   have hr := inRange_of_eraOfKey h
@@ -126,13 +126,13 @@ theorem one_le_eraYear {d : CalendarDate} {e : Era} (hd : d.Valid) (h : eraOf d 
   unfold eraYear
   cases e <;> simp only [Era.InRange, Era.start, CalendarDate.key] at hr ⊢ <;> omega
 
-/-- 元号年が 1（元年）なのは改元の年に限る。 -/
+/-- The era year is 1 (written "元") exactly in the year the era started. -/
 theorem eraYear_eq_one_iff (e : Era) (d : CalendarDate) :
     eraYear e d = 1 ↔ d.year = e.start.year := by
   unfold eraYear
   omega
 
-/-! ## 表記 -/
+/-! ## Formatting -/
 
 theorem render_of_none {d : CalendarDate} (h : eraOf d = none) : render d = toString d.year := by
   simp [render, h]
@@ -147,9 +147,10 @@ theorem render_later_year {d : CalendarDate} {e : Era} (h : eraOf d = some e)
   have h1 : eraYear e d ≠ 1 := fun h' => hy ((eraYear_eq_one_iff e d).mp h')
   simp [render, h, h1, yearLabel]
 
-/-! ## 改元日前後の具体例
+/-! ## Concrete examples around era boundaries
 
-表記文字列そのものは `Main.lean` が出力するテストベクタで TypeScript 実装と突き合わせる。 -/
+The formatted strings are checked against the TypeScript implementation through the test
+vectors printed by `Main.lean`. -/
 
 example : eraOf ⟨1868, 1, 24⟩ = none := by decide
 example : eraOf ⟨1868, 1, 25⟩ = some .meiji := by decide

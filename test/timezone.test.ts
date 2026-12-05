@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { wareki } from "../src/index.ts";
 
-// 改元日の判定が実行環境のタイムゾーンに左右されないことを確認する
+// Era boundaries must not depend on the runtime time zone
 describe.each([
   "UTC",
   "Asia/Tokyo",

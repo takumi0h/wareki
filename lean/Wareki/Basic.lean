@@ -1,36 +1,36 @@
 /-!
-# 和暦変換の仕様
+# Specification of the wareki conversion
 
-TypeScript 実装 (`src/`) の参照モデル。
+Reference model of the TypeScript implementation (`src/`).
 
-* `CalendarDate` … タイムゾーンを持たない暦日（`src/calendar.ts`）
-* `Era` / `Era.start` … 元号と改元日（`src/eras.ts`）
-* `eraOf` … 暦日が属する元号（`src/wareki.ts` の `findEra`）
-* `render` … 和暦表記（`src/wareki.ts` の `wareki`、`unit: false`）
+* `CalendarDate`: a calendar date without a time zone (`src/calendar.ts`)
+* `Era` / `Era.start`: eras and their start dates (`src/eras.ts`)
+* `eraOf`: the era a date belongs to (`findEra` in `src/wareki.ts`)
+* `render`: the formatted era year (`wareki` in `src/wareki.ts`, with `unit: false`)
 -/
 
 namespace Wareki
 
-/-- 暦日 -/
+/-- A calendar date -/
 structure CalendarDate where
   year : Int
   month : Int
   day : Int
   deriving Repr, DecidableEq
 
-/-- 月が 1–12、日が 1–31 の範囲にあること -/
+/-- The month is in 1–12 and the day in 1–31 -/
 def CalendarDate.Valid (d : CalendarDate) : Prop :=
   1 ≤ d.month ∧ d.month ≤ 12 ∧ 1 ≤ d.day ∧ d.day ≤ 31
 
-/-- 暦日の辞書式順序 -/
+/-- Lexicographic (chronological) order on dates -/
 def CalendarDate.LexLe (a b : CalendarDate) : Prop :=
   a.year < b.year ∨ (a.year = b.year ∧ (a.month < b.month ∨ (a.month = b.month ∧ a.day ≤ b.day)))
 
-/-- 比較用の整数キー（`src/calendar.ts` の `toKey`） -/
+/-- Integer key used for comparison (`toKey` in `src/calendar.ts`) -/
 def CalendarDate.key (d : CalendarDate) : Int :=
   d.year * 10000 + d.month * 100 + d.day
 
-/-- 明治以降の元号（古い順） -/
+/-- Eras since Meiji, oldest first -/
 inductive Era where
   | meiji
   | taisho
@@ -39,7 +39,7 @@ inductive Era where
   | reiwa
   deriving Repr, DecidableEq
 
-/-- 古い順の通し番号 -/
+/-- Position in chronological order -/
 def Era.ord : Era → Nat
   | .meiji => 0
   | .taisho => 1
@@ -54,7 +54,7 @@ def Era.name : Era → String
   | .heisei => "平成"
   | .reiwa => "令和"
 
-/-- 改元日 -/
+/-- First day of the era -/
 def Era.start : Era → CalendarDate
   | .meiji => ⟨1868, 1, 25⟩
   | .taisho => ⟨1912, 7, 30⟩
@@ -62,7 +62,7 @@ def Era.start : Era → CalendarDate
   | .heisei => ⟨1989, 1, 8⟩
   | .reiwa => ⟨2019, 5, 1⟩
 
-/-- 元号の期間（キー上の半開区間 `[改元日, 次の改元日)`） -/
+/-- The span of an era: the half-open key interval `[start, next era start)` -/
 def Era.InRange : Era → Int → Prop
   | .meiji, k => 18680125 ≤ k ∧ k < 19120730
   | .taisho, k => 19120730 ≤ k ∧ k < 19261225
@@ -70,7 +70,7 @@ def Era.InRange : Era → Int → Prop
   | .heisei, k => 19890108 ≤ k ∧ k < 20190501
   | .reiwa, k => 20190501 ≤ k
 
-/-- キーが属する元号。改元日の新しい順に「改元日 ≤ キー」となる最初の元号を探す。 -/
+/-- The era of a key: the first era, newest first, whose start key is `≤` the key. -/
 def eraOfKey (k : Int) : Option Era :=
   if 20190501 ≤ k then some .reiwa
   else if 19890108 ≤ k then some .heisei
@@ -79,19 +79,19 @@ def eraOfKey (k : Int) : Option Era :=
   else if 18680125 ≤ k then some .meiji
   else none
 
-/-- 暦日が属する元号 -/
+/-- The era a date belongs to -/
 def eraOf (d : CalendarDate) : Option Era :=
   eraOfKey d.key
 
-/-- 元号での年（元年が 1） -/
+/-- Year within the era (the first year is 1) -/
 def eraYear (e : Era) (d : CalendarDate) : Int :=
   d.year - e.start.year + 1
 
-/-- 年の表記。1 年は「元」 -/
+/-- Year label: the first year is written "元" -/
 def yearLabel (n : Int) : String :=
   if n = 1 then "元" else toString n
 
-/-- 和暦表記。明治より前は西暦。 -/
+/-- The formatted era year; the Gregorian year before Meiji. -/
 def render (d : CalendarDate) : String :=
   match eraOf d with
   | some e => e.name ++ yearLabel (eraYear e d)
