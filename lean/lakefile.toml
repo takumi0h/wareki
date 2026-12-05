@@ -1,0 +1,10 @@
+name = "wareki"
+version = "0.1.0"
+defaultTargets = ["Wareki", "gen-vectors"]
+
+[[lean_lib]]
+name = "Wareki"
+
+[[lean_exe]]
+name = "gen-vectors"
+root = "Main"
