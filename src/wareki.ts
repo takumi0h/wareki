@@ -44,9 +44,11 @@ export function findEra(date: CalendarDate): Era | undefined {
  */
 export function toWarekiParts(value?: DateInput): WarekiParts | undefined {
   const date = toCalendarDate(value);
-  if (date === undefined) {
-    return undefined;
-  }
+  return date && partsOf(date);
+}
+
+/** Era and era year of a calendar date (`eraOf` and `eraYear` in Lean) */
+function partsOf(date: CalendarDate): WarekiParts | undefined {
   const era = findEra(date);
   return era && { era, year: date.year - era.start.year + 1 };
 }
@@ -73,10 +75,9 @@ export function wareki(value?: DateInput, opts: Options = {}): WarekiResult {
     return Number.NaN;
   }
   const suffix = opts.unit === true ? "年" : "";
-  const era = findEra(date);
-  if (era === undefined) {
+  const parts = partsOf(date);
+  if (parts === undefined) {
     return suffix ? `${date.year}${suffix}` : date.year;
   }
-  const eraYear = date.year - era.start.year + 1;
-  return `${era.name}${eraYear === 1 ? "元" : eraYear}${suffix}`;
+  return `${parts.era.name}${parts.year === 1 ? "元" : parts.year}${suffix}`;
 }

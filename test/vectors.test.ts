@@ -12,7 +12,8 @@ describe("conformance with the Lean specification", () => {
     expect(vectors.length).toBeGreaterThan(1000);
   });
 
-  test.each(vectors)("%s -> %s", (date, expected) => {
-    expect(String(wareki(date))).toBe(expected);
+  test("every vector matches", () => {
+    const mismatches = vectors.filter(([date, expected]) => String(wareki(date)) !== expected);
+    expect(mismatches).toEqual([]);
   });
 });

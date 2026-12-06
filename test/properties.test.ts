@@ -4,23 +4,23 @@
  */
 import * as fc from "fast-check";
 import { describe, expect, test } from "vitest";
+import { toKey as key } from "../src/calendar.ts";
 import {
   type CalendarDate,
   ERAS,
   type Era,
   findEra,
   toCalendarDate,
+  toWarekiParts,
   wareki,
 } from "../src/index.ts";
 
-const MEIJI_START = 18680125;
+const MEIJI_START = key(ERAS.at(-1)!.start);
 
 const pad = (n: number, width: number): string => String(n).padStart(width, "0");
 
 const iso = ({ year, month, day }: CalendarDate): string =>
   `${pad(year, 4)}-${pad(month, 2)}-${pad(day, 2)}`;
-
-const key = ({ year, month, day }: CalendarDate): number => year * 10000 + month * 100 + day;
 
 /** Chronological position of an era (`Era.ord` in Lean): Meiji = 0, …, Reiwa = 4 */
 const ord = (era: Era): number => ERAS.length - 1 - ERAS.indexOf(era);
@@ -89,11 +89,10 @@ describe("properties proved in Lean", () => {
   test("one_le_eraYear / eraYear_eq_one_iff", () => {
     fc.assert(
       fc.property(anyDate, (date) => {
-        const era = findEra(date);
-        fc.pre(era !== undefined);
-        const eraYear = date.year - era.start.year + 1;
-        expect(eraYear).toBeGreaterThanOrEqual(1);
-        expect(eraYear === 1).toBe(date.year === era.start.year);
+        const parts = toWarekiParts(date);
+        fc.pre(parts !== undefined);
+        expect(parts.year).toBeGreaterThanOrEqual(1);
+        expect(parts.year === 1).toBe(date.year === parts.era.start.year);
       }),
     );
   });

@@ -1,5 +1,3 @@
-import { wareki } from "./wareki.ts";
-
 export {
   type CalendarDate,
   type DateInput,
@@ -13,8 +11,7 @@ export {
   type Options,
   toWarekiParts,
   wareki,
+  wareki as default,
   type WarekiParts,
   type WarekiResult,
 } from "./wareki.ts";
-
-export default wareki;

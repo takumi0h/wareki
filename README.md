@@ -111,7 +111,7 @@ pnpm build         # tsdown (ESM + type declarations), checked by publint and ar
 - **Conformance vectors** (`test/vectors.test.ts`): the TypeScript code is compared with the Lean reference implementation.
 - **Property-based tests** (`test/properties.test.ts`): the Lean theorems are checked against the TypeScript code on random inputs with [fast-check](https://fast-check.dev/), and the results are compared with ICU's Japanese calendar (`Intl`).
 - **Time zones**: every test runs in UTC, Asia/Tokyo, America/Los_Angeles, Pacific/Kiritimati (UTC+14) and Pacific/Pago_Pago (UTC−11) as separate Vitest projects.
-- **Type tests** (`test/*.test-d.ts`): the public types are checked with `expectTypeOf`.
+- **Type tests** (`test/*.test-d.ts`): the public types are checked with `expectTypeOf` by `pnpm check`.
 - **Mutation testing**: [Stryker](https://stryker-mutator.io/) changes the source in small ways and checks that some test fails for each change.
 
 pnpm refuses to install package versions published less than a day ago (`minimumReleaseAge`), and Dependabot waits for the same period.
