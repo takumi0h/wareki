@@ -1,4 +1,4 @@
-import Wareki
+import Wareki.Basic
 
 /-!
 Prints the conformance test vectors (`vectors.json`) for the TypeScript implementation.

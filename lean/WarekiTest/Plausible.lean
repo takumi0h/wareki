@@ -1,5 +1,5 @@
 import Plausible
-import Wareki
+import Wareki.Basic
 
 /-!
 # Property-based tests with Plausible

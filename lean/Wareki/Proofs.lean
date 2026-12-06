@@ -42,7 +42,7 @@ theorem inRange_start (e : Era) : e.InRange e.start.key := by
 
 theorem eraOfKey_of_inRange {e : Era} {k : Int} (h : e.InRange k) : eraOfKey k = some e := by
   cases e <;> simp only [Era.InRange] at h <;> unfold eraOfKey <;> (repeat' split) <;>
-    first | rfl | omega
+    first | rfl | (simp only [Era.start, CalendarDate.key] at *; omega)
 
 theorem inRange_of_eraOfKey {e : Era} {k : Int} (h : eraOfKey k = some e) : e.InRange k := by
   unfold eraOfKey at h
@@ -55,7 +55,7 @@ theorem eraOfKey_eq_some_iff (k : Int) (e : Era) : eraOfKey k = some e ↔ e.InR
   ⟨inRange_of_eraOfKey, eraOfKey_of_inRange⟩
 
 /-- There is no era exactly before Meiji. -/
-theorem eraOfKey_eq_none_iff (k : Int) : eraOfKey k = none ↔ k < 18680125 := by
+theorem eraOfKey_eq_none_iff (k : Int) : eraOfKey k = none ↔ k < Era.meiji.start.key := by
   unfold eraOfKey
   constructor
   · intro h
@@ -63,7 +63,7 @@ theorem eraOfKey_eq_none_iff (k : Int) : eraOfKey k = none ↔ k < 18680125 := b
     all_goals (first | omega | cases h)
   · intro h
     repeat' split
-    all_goals (first | rfl | omega)
+    all_goals (first | rfl | (simp only [Era.start, CalendarDate.key] at *; omega))
 
 /-- **Uniqueness**: era spans do not overlap. -/
 theorem inRange_unique {e₁ e₂ : Era} {k : Int} (h₁ : e₁.InRange k) (h₂ : e₂.InRange k) :
@@ -71,7 +71,7 @@ theorem inRange_unique {e₁ e₂ : Era} {k : Int} (h₁ : e₁.InRange k) (h₂
   Option.some.inj ((eraOfKey_of_inRange h₁).symm.trans (eraOfKey_of_inRange h₂))
 
 /-- **Exhaustiveness**: every day from Meiji on lies in some era's span. -/
-theorem exists_inRange {k : Int} (h : 18680125 ≤ k) : ∃ e : Era, e.InRange k := by
+theorem exists_inRange {k : Int} (h : Era.meiji.start.key ≤ k) : ∃ e : Era, e.InRange k := by
   cases hk : eraOfKey k with
   | none =>
     have := (eraOfKey_eq_none_iff k).mp hk
@@ -110,7 +110,7 @@ theorem eraOfKey_mono {k₁ k₂ : Int} {e₁ e₂ : Era} (hk : k₁ ≤ k₂)
     (h₁ : eraOfKey k₁ = some e₁) (h₂ : eraOfKey k₂ = some e₂) : e₁.ord ≤ e₂.ord := by
   have r₁ := inRange_of_eraOfKey h₁
   have r₂ := inRange_of_eraOfKey h₂
-  cases e₁ <;> cases e₂ <;> simp only [Era.InRange, Era.ord] at r₁ r₂ ⊢ <;> omega
+  cases e₁ <;> cases e₂ <;> simp only [Era.InRange, Era.ord, Era.start, CalendarDate.key] at r₁ r₂ ⊢ <;> omega
 
 theorem eraOf_mono {d₁ d₂ : CalendarDate} {e₁ e₂ : Era} (hd : d₁.key ≤ d₂.key)
     (h₁ : eraOf d₁ = some e₁) (h₂ : eraOf d₂ = some e₂) : e₁.ord ≤ e₂.ord :=
@@ -154,11 +154,6 @@ theorem daysInMonth_le_31 (y m : Int) : daysInMonth y m ≤ 31 := by
   repeat' split
   all_goals omega
 
-theorem le_daysInMonth (y m : Int) : 28 ≤ daysInMonth y m := by
-  unfold daysInMonth
-  repeat' split
-  all_goals omega
-
 /-- A date that exists is valid, so every theorem about valid dates applies to it. -/
 theorem CalendarDate.valid_of_isReal {d : CalendarDate} (h : d.isReal = true) : d.Valid := by
   unfold CalendarDate.isReal at h
@@ -166,14 +161,6 @@ theorem CalendarDate.valid_of_isReal {d : CalendarDate} (h : d.isReal = true) : 
   have := daysInMonth_le_31 d.year d.month
   unfold CalendarDate.Valid
   omega
-
-theorem RealDate.valid (d : RealDate) : d.val.Valid :=
-  CalendarDate.valid_of_isReal d.isReal
-
-/-- The era year of a date that exists is at least 1. -/
-theorem RealDate.one_le_eraYear (d : RealDate) {e : Era} (h : eraOf d.val = some e) :
-    1 ≤ eraYear e d.val :=
-  Wareki.one_le_eraYear d.valid h
 
 /-- February 29 exists exactly in leap years. -/
 theorem feb29_isReal (y : Int) : (CalendarDate.mk y 2 29).isReal = isLeapYear y := by
