@@ -53,26 +53,26 @@ function partsOf(date: CalendarDate): WarekiParts | undefined {
  *
  * @param value - The date to convert (ISO string, timestamp, `Date` or Temporal object). Defaults to now
  * @param opts - Options
- * @returns The era year as a string. Before Meiji, the Gregorian year as a number (a string with
- *   `unit`). `NaN` for an invalid date
+ * @returns The era year, or the Gregorian year before Meiji. `undefined` for an invalid date
  *
  * @example
  * ```ts
  * wareki("2019-05-01")      // "令和元"
  * wareki("2018-01-01")      // "平成30"
- * wareki("1868-01-24")      // 1868
+ * wareki("1868-01-24")      // "1868"
+ * wareki("2019-02-29")      // undefined
  * wareki("2018-01-01", { unit: true })  // "平成30年"
  * ```
  */
-export function wareki(value?: DateInput, opts: Options = {}): string | number {
+export function wareki(value?: DateInput, opts: Options = {}): string | undefined {
   const date = toCalendarDate(value);
   if (date === undefined) {
-    return Number.NaN;
+    return undefined;
   }
   const suffix = opts.unit === true ? "年" : "";
   const parts = partsOf(date);
   if (parts === undefined) {
-    return suffix ? `${date.year}${suffix}` : date.year;
+    return `${date.year}${suffix}`;
   }
   return `${parts.era.name}${parts.year === 1 ? "元" : parts.year}${suffix}`;
 }

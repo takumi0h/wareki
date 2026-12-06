@@ -90,13 +90,15 @@ describe("properties proved in Lean", () => {
     );
   });
 
-  test("renderInput: render for dates that exist, NaN otherwise", () => {
+  test("renderInput: render for dates that exist, undefined otherwise", () => {
     fc.assert(
       fc.property(anyDate, (date) => {
         const era = findEra(date);
         const eraYear = era && date.year - era.start.year + 1;
-        const rendered = era ? `${era.name}${eraYear === 1 ? "元" : String(eraYear)}` : date.year;
-        expect(wareki(date)).toBe(exists(date) ? rendered : Number.NaN);
+        const rendered = era
+          ? `${era.name}${eraYear === 1 ? "元" : String(eraYear)}`
+          : String(date.year);
+        expect(wareki(date)).toBe(exists(date) ? rendered : undefined);
       }),
     );
   });

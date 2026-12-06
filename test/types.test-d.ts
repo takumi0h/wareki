@@ -14,7 +14,7 @@ import type { Temporal } from "temporal-polyfill";
 describe("public types", () => {
   test("wareki", () => {
     expectTypeOf(wareki).parameter(0).toEqualTypeOf<DateInput>();
-    expectTypeOf(wareki).returns.toEqualTypeOf<string | number>();
+    expectTypeOf(wareki).returns.toEqualTypeOf<string | undefined>();
     expectTypeOf(wareki).toBeCallableWith();
     expectTypeOf(wareki).toBeCallableWith("2019-05-01", { unit: true });
   });

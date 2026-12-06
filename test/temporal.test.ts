@@ -61,6 +61,6 @@ describe("plain date objects", () => {
     { year: Number.NaN, month: 5, day: 1 },
     { year: 2019, month: 5, day: 1, calendarId: "japanese" },
   ])("invalid object %o", (value) => {
-    expect(wareki(value)).toBe(Number.NaN);
+    expect(wareki(value)).toBeUndefined();
   });
 });

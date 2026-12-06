@@ -111,9 +111,9 @@ def render (d : CalendarDate) : String :=
   | some e => e.name ++ yearLabel (eraYear e d)
   | none => toString d.year
 
-/-- The result for any input: `render` for dates that exist, `"NaN"` otherwise
-(`String(wareki(…))` in TypeScript). -/
-def renderInput (d : CalendarDate) : String :=
-  if d.isReal then render d else "NaN"
+/-- The result for any input: `render` for dates that exist, `none` otherwise
+(`wareki(…)` in TypeScript, where `none` is `undefined`). -/
+def renderInput (d : CalendarDate) : Option String :=
+  if d.isReal then some (render d) else none
 
 end Wareki

@@ -168,11 +168,11 @@ theorem feb29_isReal (y : Int) : (CalendarDate.mk y 2 29).isReal = isLeapYear y 
   cases h : isLeapYear y <;> simp
 
 theorem renderInput_of_isReal {d : CalendarDate} (h : d.isReal = true) :
-    renderInput d = render d := by
+    renderInput d = some (render d) := by
   simp [renderInput, h]
 
 theorem renderInput_of_not_isReal {d : CalendarDate} (h : d.isReal = false) :
-    renderInput d = "NaN" := by
+    renderInput d = none := by
   simp [renderInput, h]
 
 example : (CalendarDate.mk 2019 2 29).isReal = false := by decide

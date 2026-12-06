@@ -25,9 +25,9 @@ wareki("2018-08-01", { unit: true });
 wareki("2019-05-01");
 // -> "令和元"
 wareki("1868-01-24");
-// -> 1868 (before Meiji, the Gregorian year as a number)
+// -> "1868" (before Meiji, the Gregorian year)
 wareki("invalid");
-// -> NaN
+// -> undefined
 ```
 
 Called without arguments, it converts the current date.
@@ -35,7 +35,7 @@ Called without arguments, it converts the current date.
 ### How dates are interpreted
 
 - `"YYYY-MM-DD"` strings are taken as the literal calendar date, independent of the runtime time zone.
-  Only dates that exist are accepted: `wareki("2019-02-29")` is `NaN`.
+  Only dates that exist are accepted: `wareki("2019-02-29")` is `undefined`.
 - `Temporal.PlainDate`, `Temporal.PlainDateTime` and `Temporal.ZonedDateTime` use their own date
   (a `ZonedDateTime` in its own time zone). Non-ISO calendars are converted to ISO.
   Plain `{ year, month, day }` objects work the same way.
