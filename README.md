@@ -115,3 +115,20 @@ pnpm build         # tsdown (ESM + type declarations), checked by publint and ar
 - **Mutation testing**: [Stryker](https://stryker-mutator.io/) changes the source in small ways and checks that some test fails for each change.
 
 pnpm refuses to install package versions published less than a day ago (`minimumReleaseAge`), and Dependabot waits for the same period.
+
+## Releasing
+
+Releases are automated with [Changesets](https://github.com/changesets/changesets) and published with
+[npm trusted publishing](https://docs.npmjs.com/trusted-publishers) from GitHub Actions, so there is no
+npm token anywhere and every version carries a
+[provenance attestation](https://docs.npmjs.com/generating-provenance-statements).
+
+1. In a pull request that changes the package, run `pnpm changeset`, pick the bump and describe the change. This adds a file to `.changeset/`.
+2. When it is merged, the release workflow (`.github/workflows/release.yml`) opens or updates a "chore: release" pull request that bumps `package.json` and writes `CHANGELOG.md`.
+3. Merging that pull request publishes to npm, tags `vX.Y.Z` and creates a GitHub release.
+
+Nothing is published until step 3. `pnpm changeset status` shows what the next release will be.
+
+One-time setup on npmjs.com, by a maintainer of the `wareki` package: in the package's **Settings → Trusted Publisher**,
+choose GitHub Actions with owner `takumi0h`, repository `wareki` and workflow `release.yml`.
+The repository also needs **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests**.
