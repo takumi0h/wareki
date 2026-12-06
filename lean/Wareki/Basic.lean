@@ -36,11 +36,6 @@ def daysInMonth (y m : Int) : Int :=
 def CalendarDate.isReal (d : CalendarDate) : Bool :=
   decide (1 ≤ d.month ∧ d.month ≤ 12 ∧ 1 ≤ d.day ∧ d.day ≤ daysInMonth d.year d.month)
 
-/-- A date that is guaranteed by its type to exist -/
-structure RealDate where
-  val : CalendarDate
-  isReal : val.isReal = true
-
 /-- Lexicographic (chronological) order on dates -/
 def CalendarDate.LexLe (a b : CalendarDate) : Prop :=
   a.year < b.year ∨ (a.year = b.year ∧ (a.month < b.month ∨ (a.month = b.month ∧ a.day ≤ b.day)))
@@ -83,19 +78,19 @@ def Era.start : Era → CalendarDate
 
 /-- The span of an era: the half-open key interval `[start, next era start)` -/
 def Era.InRange : Era → Int → Prop
-  | .meiji, k => 18680125 ≤ k ∧ k < 19120730
-  | .taisho, k => 19120730 ≤ k ∧ k < 19261225
-  | .showa, k => 19261225 ≤ k ∧ k < 19890108
-  | .heisei, k => 19890108 ≤ k ∧ k < 20190501
-  | .reiwa, k => 20190501 ≤ k
+  | .meiji, k => Era.meiji.start.key ≤ k ∧ k < Era.taisho.start.key
+  | .taisho, k => Era.taisho.start.key ≤ k ∧ k < Era.showa.start.key
+  | .showa, k => Era.showa.start.key ≤ k ∧ k < Era.heisei.start.key
+  | .heisei, k => Era.heisei.start.key ≤ k ∧ k < Era.reiwa.start.key
+  | .reiwa, k => Era.reiwa.start.key ≤ k
 
 /-- The era of a key: the first era, newest first, whose start key is `≤` the key. -/
 def eraOfKey (k : Int) : Option Era :=
-  if 20190501 ≤ k then some .reiwa
-  else if 19890108 ≤ k then some .heisei
-  else if 19261225 ≤ k then some .showa
-  else if 19120730 ≤ k then some .taisho
-  else if 18680125 ≤ k then some .meiji
+  if Era.reiwa.start.key ≤ k then some .reiwa
+  else if Era.heisei.start.key ≤ k then some .heisei
+  else if Era.showa.start.key ≤ k then some .showa
+  else if Era.taisho.start.key ≤ k then some .taisho
+  else if Era.meiji.start.key ≤ k then some .meiji
   else none
 
 /-- The era a date belongs to -/

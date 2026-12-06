@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Lean: leap years, days per month and `RealDate` (dates that exist), Mathlib order theory (`Monotone` era lookup), and Plausible property tests run by `lake test`
+- Lean: leap years, days per month and dates that exist (`CalendarDate.isReal`), Mathlib order theory (`Monotone` era lookup), and Plausible property tests run by `lake test`
 - Temporal support: `Temporal.PlainDate`, `PlainDateTime`, `ZonedDateTime` (its own date, non-ISO calendars converted to ISO) and `Temporal.Instant` (local date), plus plain `{ year, month, day }` objects; types `DateLike` and `InstantLike`
 - Property-based tests with fast-check, including agreement with ICU's Japanese calendar
 - Every test runs in five time zones (Vitest projects)

@@ -78,7 +78,7 @@ ERAS.map((era) => era.name);
 | `one_le_eraYear` / `eraYear_eq_one_iff` | The era year is at least 1, and is 1 ("元") only in the year the era started                     |
 | `render_first_year` and others          | Properties of the formatted output ("元" for the first year, Gregorian year before Meiji)        |
 
-`RealDate` is a type whose values are guaranteed to be dates that exist. `lean/WarekiTest` adds
+`lean/WarekiTest` adds
 property-based checks with [Plausible](https://github.com/leanprover-community/plausible), run by `lake test`,
 including a conjecture it refutes (no era lasts more than 64 years; Reiwa 65 is 2083).
 
