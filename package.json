@@ -37,6 +37,10 @@
     },
     "./package.json": "./package.json"
   },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "scripts": {
     "build": "tsdown",
     "check": "tsc --noEmit",
@@ -49,10 +53,14 @@
     "proof:vectors": "cd lean && lake exe gen-vectors > vectors.json",
     "prepublishOnly": "pnpm build",
     "attw": "attw --pack . --profile esm-only",
-    "test:mutation": "stryker run"
+    "test:mutation": "stryker run",
+    "changeset": "changeset",
+    "release": "pnpm build && changeset publish"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
+    "@changesets/changelog-github": "^2.0.1",
+    "@changesets/cli": "^3.1.0",
     "@stryker-mutator/core": "^10.1.1",
     "@stryker-mutator/vitest-runner": "^10.1.1",
     "@types/node": "^24.0.0",

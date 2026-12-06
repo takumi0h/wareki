@@ -1,0 +1,40 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # push the version branch and tags, create GitHub releases
+      pull-requests: write # open the "Version Packages" pull request
+      id-token: write # npm trusted publishing (OIDC) and provenance
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      # With pending changesets: opens or updates the "Version Packages" pull request.
+      # With none (that pull request was merged): publishes the new version to npm.
+      # There is no NPM_TOKEN: npm trusts this workflow through OIDC.
+      - uses: changesets/action@v2
+        with:
+          version: pnpm changeset version
+          publish: pnpm release
+          title: "chore: release"
+          commit: "chore: release"
+          createGithubReleases: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
