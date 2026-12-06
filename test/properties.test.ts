@@ -4,16 +4,9 @@
  */
 import * as fc from "fast-check";
 import { describe, expect, test } from "vitest";
-import { toKey as key } from "../src/calendar.ts";
-import {
-  type CalendarDate,
-  ERAS,
-  type Era,
-  findEra,
-  toCalendarDate,
-  toWarekiParts,
-  wareki,
-} from "../src/index.ts";
+import { toCalendarDate, toKey as key } from "../src/calendar.ts";
+import { type CalendarDate, ERAS, type Era, toWarekiParts, wareki } from "../src/index.ts";
+import { findEra } from "../src/wareki.ts";
 
 const MEIJI_START = key(ERAS.at(-1)!.start);
 

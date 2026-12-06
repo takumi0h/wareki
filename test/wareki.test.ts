@@ -1,12 +1,8 @@
 import { describe, expect, test } from "vitest";
-import { toKey } from "../src/calendar.ts";
-import defaultExport, {
-  ERAS,
-  findEra,
-  toCalendarDate,
-  toWarekiParts,
-  wareki,
-} from "../src/index.ts";
+import { toCalendarDate, toKey } from "../src/calendar.ts";
+import defaultExport, { ERAS, toWarekiParts, wareki } from "../src/index.ts";
+import * as api from "../src/index.ts";
+import { findEra } from "../src/wareki.ts";
 
 describe("wareki", () => {
   test("returns era year", () => {
@@ -96,6 +92,12 @@ describe("wareki", () => {
 
   test("named and default exports are the same function", () => {
     expect(defaultExport).toBe(wareki);
+  });
+
+  test("public runtime API", () => {
+    expect(new Set(Object.keys(api))).toEqual(
+      new Set(["ERAS", "default", "toWarekiParts", "wareki"]),
+    );
   });
 });
 

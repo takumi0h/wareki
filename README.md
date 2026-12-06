@@ -51,12 +51,12 @@ wareki(Temporal.Instant.from("2019-04-30T15:00:00Z").toZonedDateTimeISO("Asia/To
 ### Other APIs
 
 ```ts
-import { toWarekiParts, findEra, ERAS } from "wareki";
+import { toWarekiParts, ERAS } from "wareki";
 
 toWarekiParts("2019-05-01");
 // -> { era: { code: "reiwa", name: "令和", start: { year: 2019, month: 5, day: 1 } }, year: 1 }
 
-findEra({ year: 1989, month: 1, day: 7 })?.name;
+toWarekiParts({ year: 1989, month: 1, day: 7 })?.era.name;
 // -> "昭和"
 
 ERAS.map((era) => era.name);

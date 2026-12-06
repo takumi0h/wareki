@@ -10,11 +10,6 @@ export interface Options {
 }
 
 /**
- * Conversion result.
- */
-export type WarekiResult = string | number;
-
-/**
  * A date split into era and era year.
  */
 export interface WarekiParts {
@@ -69,7 +64,7 @@ function partsOf(date: CalendarDate): WarekiParts | undefined {
  * wareki("2018-01-01", { unit: true })  // "平成30年"
  * ```
  */
-export function wareki(value?: DateInput, opts: Options = {}): WarekiResult {
+export function wareki(value?: DateInput, opts: Options = {}): string | number {
   const date = toCalendarDate(value);
   if (date === undefined) {
     return Number.NaN;
