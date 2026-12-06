@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Lean: leap years, days per month and `RealDate` (dates that exist), Mathlib order theory (`Monotone` era lookup), and Plausible property tests run by `lake test`
+- Lean: leap years, days per month and dates that exist (`CalendarDate.isReal`), Mathlib order theory (`Monotone` era lookup), and Plausible property tests run by `lake test`
 - Temporal support: `Temporal.PlainDate`, `PlainDateTime`, `ZonedDateTime` (its own date, non-ISO calendars converted to ISO) and `Temporal.Instant` (local date), plus plain `{ year, month, day }` objects; types `DateLike` and `InstantLike`
 - Property-based tests with fast-check, including agreement with ICU's Japanese calendar
 - Every test runs in five time zones (Vitest projects)
@@ -29,7 +29,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **Breaking:** only dates that exist are accepted. `"2019-02-29"`, `"2019-04-31"` and `{ year: 2019, month: 2, day: 30 }` return `NaN` instead of rolling over into the next month
+- **Breaking:** `wareki()` always returns a string, or `undefined` for an invalid date. Before Meiji it returns the Gregorian year as a string (`"1868"` instead of `1868`), and invalid input returns `undefined` instead of `NaN`
+- **Breaking:** only dates that exist are accepted. `"2019-02-29"`, `"2019-04-31"` and `{ year: 2019, month: 2, day: 30 }` return `undefined` instead of rolling over into the next month
 - **Breaking:** ESM-only (`lib/index.js`). CommonJS code can still `require("wareki")` on Node.js 22.12+ (`require(esm)`); the function is the `default` property, as before
 - Split the source into `calendar` / `eras` / `wareki` modules and compare dates as calendar dates (year, month, day)
 - Build with tsdown (type declarations, checked by publint and arethetypeswrong) instead of two `tsc` configurations

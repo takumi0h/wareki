@@ -25,9 +25,9 @@ wareki("2018-08-01", { unit: true });
 wareki("2019-05-01");
 // -> "令和元"
 wareki("1868-01-24");
-// -> 1868 (before Meiji, the Gregorian year as a number)
+// -> "1868" (before Meiji, the Gregorian year)
 wareki("invalid");
-// -> NaN
+// -> undefined
 ```
 
 Called without arguments, it converts the current date.
@@ -35,7 +35,7 @@ Called without arguments, it converts the current date.
 ### How dates are interpreted
 
 - `"YYYY-MM-DD"` strings are taken as the literal calendar date, independent of the runtime time zone.
-  Only dates that exist are accepted: `wareki("2019-02-29")` is `NaN`.
+  Only dates that exist are accepted: `wareki("2019-02-29")` is `undefined`.
 - `Temporal.PlainDate`, `Temporal.PlainDateTime` and `Temporal.ZonedDateTime` use their own date
   (a `ZonedDateTime` in its own time zone). Non-ISO calendars are converted to ISO.
   Plain `{ year, month, day }` objects work the same way.
@@ -78,7 +78,7 @@ ERAS.map((era) => era.name);
 | `one_le_eraYear` / `eraYear_eq_one_iff` | The era year is at least 1, and is 1 ("元") only in the year the era started                     |
 | `render_first_year` and others          | Properties of the formatted output ("元" for the first year, Gregorian year before Meiji)        |
 
-`RealDate` is a type whose values are guaranteed to be dates that exist. `lean/WarekiTest` adds
+`lean/WarekiTest` adds
 property-based checks with [Plausible](https://github.com/leanprover-community/plausible), run by `lake test`,
 including a conjecture it refutes (no era lasts more than 64 years; Reiwa 65 is 2083).
 

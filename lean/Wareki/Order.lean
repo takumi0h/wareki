@@ -35,7 +35,7 @@ theorem eraOfKey'_monotone : Monotone eraOfKey' := by
       exfalso
       have h₁ := inRange_of_eraOfKey ha
       have h₂ := (eraOfKey_eq_none_iff b).mp hb
-      cases e₁ <;> simp only [Era.InRange] at h₁ <;> omega
+      cases e₁ <;> simp only [Era.InRange, Era.start, CalendarDate.key] at h₁ h₂ <;> omega
     | some e₂ => exact WithBot.coe_le_coe.mpr (eraOfKey_mono hab ha hb)
 
 end Wareki

@@ -1,5 +1,5 @@
 import Plausible
-import Wareki
+import Wareki.Basic
 
 /-!
 # Property-based tests with Plausible
@@ -29,10 +29,10 @@ def yearLength (y : Int) : Bool :=
   ((List.range 12).map fun m => daysInMonth y ((m + 1 : Nat) : Int)).foldl (· + ·) 0 ==
     if isLeapYear y then 366 else 365
 
-/-- `renderInput` gives `"NaN"` exactly for dates that do not exist. -/
-def nanIffNotReal (i m d : Nat) : Bool :=
+/-- `renderInput` gives `none` exactly for dates that do not exist. -/
+def noneIffNotReal (i m d : Nat) : Bool :=
   let date := sample i m d
-  (renderInput date == "NaN") == !date.isReal
+  (renderInput date).isNone == !date.isReal
 
 /-- The day after the last day of a month does not exist. -/
 def pastMonthEnd (i m : Nat) : Bool :=
@@ -49,7 +49,7 @@ def pastMonthEnd (i m : Nat) : Bool :=
 
 /-- info: Unable to find a counter-example -/
 #guard_msgs in
-#eval Testable.check (∀ i m d : Nat, nanIffNotReal i m d = true) cfg
+#eval Testable.check (∀ i m d : Nat, noneIffNotReal i m d = true) cfg
 
 /-- info: Unable to find a counter-example -/
 #guard_msgs in
