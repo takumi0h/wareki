@@ -14,7 +14,27 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  ci:
+  # Checks that do not depend on the Node.js version
+  static:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm check
+      - run: pnpm test:coverage
+      - uses: codecov/codecov-action@v7
+        with:
+          files: ./coverage/lcov.info
+          fail_ci_if_error: false
+
+  test:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -28,20 +48,12 @@ jobs:
           node-version: ${{ matrix.node-version }}
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm lint
-      - run: pnpm format:check
-      - run: pnpm check
-      - run: pnpm test:coverage
+      - run: pnpm test
       - run: pnpm build
       - name: Smoke-test the built package from ESM and CommonJS (require(esm))
         run: |
           node --input-type=module -e 'import w from "wareki"; if (w("2019-05-01") !== "令和元") process.exit(1)'
           node --input-type=commonjs -e 'const { default: w, wareki } = require("wareki"); if (w !== wareki || w("2019-05-01") !== "令和元") process.exit(1)'
-      - uses: codecov/codecov-action@v7
-        if: matrix.node-version == 24
-        with:
-          files: ./coverage/lcov.info
-          fail_ci_if_error: false
 
   mutation:
     runs-on: ubuntu-latest

@@ -7,13 +7,12 @@ process.env.TZ = "America/Los_Angeles";
 /** @type {import("@stryker-mutator/api/core").PartialStrykerOptions} */
 const config = {
   testRunner: "vitest",
+  // The default "@stryker-mutator/*" glob does not find it in pnpm's node_modules layout
   plugins: ["@stryker-mutator/vitest-runner"],
+  // Not the default, which also mutates the built lib/
   mutate: ["src/**/*.ts"],
-  coverageAnalysis: "perTest",
-  reporters: ["clear-text", "progress", "html"],
   htmlReporter: { fileName: "reports/mutation/index.html" },
   thresholds: { high: 100, low: 95, break: 100 },
-  tempDirName: ".stryker-tmp",
   // Stryker rewrites the tsconfig with the TypeScript JS API, which TypeScript 7 no longer has.
   // That rewrite is only needed for project references, so point it at a file that does not exist.
   tsconfigFile: "tsconfig.stryker-skip.json",

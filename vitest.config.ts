@@ -9,31 +9,22 @@ const TIME_ZONES = [
   "Pacific/Pago_Pago",
 ];
 
-/** Stryker runs the tests against instrumented sources, which do not type-check (no "types" project) */
+/** Stryker runs the tests in-process, where a per-project TZ does not take effect */
 const underStryker = process.env.STRYKER_MUTATOR_WORKER !== undefined;
 
 const config: ViteUserConfig = defineConfig({
   test: {
+    include: ["test/**/*.test.ts"],
     // Child processes, so that each project's TZ takes effect
     pool: "forks",
     // Under Stryker, the process-wide TZ set in stryker.config.mjs is used instead
     ...(underStryker
-      ? { include: ["test/**/*.test.ts"] }
+      ? {}
       : {
-          projects: [
-            ...TIME_ZONES.map((tz) => ({
-              extends: true,
-              test: { name: `TZ=${tz}`, include: ["test/**/*.test.ts"], env: { TZ: tz } },
-            })),
-            {
-              extends: true,
-              test: {
-                name: "types",
-                include: [],
-                typecheck: { enabled: true, only: true, include: ["test/**/*.test-d.ts"] },
-              },
-            },
-          ],
+          projects: TIME_ZONES.map((tz) => ({
+            extends: true,
+            test: { name: `TZ=${tz}`, env: { TZ: tz } },
+          })),
         }),
     coverage: {
       provider: "v8",

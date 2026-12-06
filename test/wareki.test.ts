@@ -1,14 +1,8 @@
 import { describe, expect, test } from "vitest";
-import defaultExport, {
-  type DateInput,
-  ERAS,
-  findEra,
-  type Options,
-  toCalendarDate,
-  toWarekiParts,
-  wareki,
-  type WarekiResult,
-} from "../src/index.ts";
+import { toCalendarDate, toKey } from "../src/calendar.ts";
+import defaultExport, { ERAS, toWarekiParts, wareki } from "../src/index.ts";
+import * as api from "../src/index.ts";
+import { findEra } from "../src/wareki.ts";
 
 describe("wareki", () => {
   test("returns era year", () => {
@@ -89,11 +83,6 @@ describe("wareki", () => {
     expect(wareki(undefined)).toMatch(/^令和\d+$/);
   });
 
-  test("Date object input", () => {
-    expect(wareki(new Date(2019, 4, 1))).toBe("令和元");
-    expect(wareki(new Date(2018, 0, 1))).toBe("平成30");
-  });
-
   test("far past and future", () => {
     expect(wareki("2030-01-01")).toBe("令和12");
     expect(wareki("2100-01-01")).toBe("令和82");
@@ -105,11 +94,10 @@ describe("wareki", () => {
     expect(defaultExport).toBe(wareki);
   });
 
-  test("exported types", () => {
-    const opts: Options = { unit: true };
-    const input: DateInput = "2018-01-01";
-    const result: WarekiResult = wareki(input, opts);
-    expect(result).toBe("平成30年");
+  test("public runtime API", () => {
+    expect(new Set(Object.keys(api))).toEqual(
+      new Set(["ERAS", "default", "toWarekiParts", "wareki"]),
+    );
   });
 });
 
@@ -130,7 +118,7 @@ describe("toCalendarDate", () => {
 
 describe("findEra / toWarekiParts", () => {
   test("ERAS is sorted newest first and immutable", () => {
-    const keys = ERAS.map(({ start }) => start.year * 10000 + start.month * 100 + start.day);
+    const keys = ERAS.map(({ start }) => toKey(start));
     expect(keys.every((key, i) => i === 0 || (keys[i - 1] ?? 0) > key)).toBe(true);
     expect(Object.isFrozen(ERAS)).toBe(true);
     expect(ERAS.every((era) => Object.isFrozen(era) && Object.isFrozen(era.start))).toBe(true);

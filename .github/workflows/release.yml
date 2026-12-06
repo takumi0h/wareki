@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write # push the version branch and tags, create GitHub releases
-      pull-requests: write # open the "Version Packages" pull request
+      pull-requests: write # open the "chore: release" pull request
       id-token: write # npm trusted publishing (OIDC) and provenance
     steps:
       - uses: actions/checkout@v7
@@ -26,7 +26,7 @@ jobs:
           cache: pnpm
           registry-url: https://registry.npmjs.org
       - run: pnpm install --frozen-lockfile
-      # With pending changesets: opens or updates the "Version Packages" pull request.
+      # With pending changesets: opens or updates the "chore: release" pull request.
       # With none (that pull request was merged): publishes the new version to npm.
       # There is no NPM_TOKEN: npm trusts this workflow through OIDC.
       - uses: changesets/action@v2

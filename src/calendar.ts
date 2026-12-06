@@ -17,10 +17,7 @@ export interface CalendarDate {
  *
  * Temporal objects in a non-ISO calendar are converted to ISO with `withCalendar`.
  */
-export interface DateLike {
-  readonly year: number;
-  readonly month: number;
-  readonly day: number;
+export interface DateLike extends CalendarDate {
   /** Calendar of `year` / `month` / `day` (Temporal objects) */
   readonly calendarId?: string;
   withCalendar?(calendar: "iso8601"): DateLike;

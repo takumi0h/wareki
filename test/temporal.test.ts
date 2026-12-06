@@ -1,6 +1,7 @@
 import { Temporal } from "temporal-polyfill/full";
 import { describe, expect, test } from "vitest";
-import { toCalendarDate, wareki } from "../src/index.ts";
+import { toCalendarDate } from "../src/calendar.ts";
+import { wareki } from "../src/index.ts";
 
 describe("Temporal input", () => {
   test("Temporal.PlainDate", () => {
