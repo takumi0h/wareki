@@ -1,3 +1,10 @@
 # Supply-chain hardening: do not install versions published less than a day ago.
 # Most malicious releases are detected and unpublished within hours.
 minimumReleaseAge: 1440 # minutes
+
+# Security fixes in transitive dev dependencies of Stryker, which pins older ranges:
+# minimatch (GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4) and qs (GHSA-q8mj-m7cp-5q26, GHSA-6pq8-jhm2-2vcw).
+# Remove once @stryker-mutator/core depends on fixed versions.
+overrides:
+  "@stryker-mutator/core>minimatch": ^11.0.8
+  "typed-rest-client>qs": ^6.16.1
