@@ -31,10 +31,8 @@ jobs:
       # There is no NPM_TOKEN: npm trusts this workflow through OIDC.
       - uses: changesets/action@v2
         with:
-          version: pnpm changeset version
-          publish: pnpm release
-          title: "chore: release"
-          commit: "chore: release"
-          createGithubReleases: true
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          version-script: pnpm changeset version
+          publish-script: pnpm release
+          pr-title: "chore: release"
+          commit-message: "chore: release"
+          create-github-releases: true
