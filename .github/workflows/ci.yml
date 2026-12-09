@@ -65,12 +65,12 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm test:mutation
+      - run: pnpm test:mutation --reporter text --reporter html
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: mutation-report
-          path: reports/mutation/
+          path: .mutator/report/
 
   proof:
     runs-on: ubuntu-latest

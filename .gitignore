@@ -4,5 +4,4 @@ coverage
 .DS_Store
 .claude
 lean/.lake
-reports
-.stryker-tmp
+.mutator

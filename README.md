@@ -98,7 +98,7 @@ pnpm proof:vectors
 ```sh
 pnpm install
 pnpm test          # Vitest: unit, property-based (fast-check) and type tests, in 5 time zones
-pnpm test:mutation # Stryker mutation testing (100% mutation score required)
+pnpm test:mutation # mutator mutation testing (no surviving mutant allowed)
 pnpm check         # type check (TypeScript 7)
 pnpm lint          # oxlint, including type-aware rules (tsgolint)
 pnpm format        # oxfmt
