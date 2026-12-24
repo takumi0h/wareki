@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Property-based tests with fast-check, including agreement with ICU's Japanese calendar
 - Every test runs in five time zones (Vitest projects)
 - Type tests with `expectTypeOf`, and arethetypeswrong checks on every build
-- Mutation testing with Stryker (100% mutation score required in CI)
+- Mutation testing with mutator (100% mutation score required in CI)
 - Type-aware linting with oxlint + tsgolint
 - pnpm `minimumReleaseAge` and Dependabot cooldown of one day
 - Lean 4 formalization of the conversion with proofs (`lean/`): correctness, uniqueness, exhaustiveness and monotonicity of era lookup, and properties of era years

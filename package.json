@@ -39,7 +39,7 @@
   },
   "scripts": {
     "build": "tsdown",
-    "check": "tsc --noEmit",
+    "check": "tsc",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "lint": "oxlint --deny-warnings",
@@ -49,7 +49,6 @@
     "proof:vectors": "cd lean && lake exe gen-vectors > vectors.json",
     "prepublishOnly": "pnpm build",
     "test:mutation": "mutator --fail-on-survived",
-    "changeset": "changeset",
     "release": "changeset publish"
   },
   "devDependencies": {

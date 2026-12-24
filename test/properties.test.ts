@@ -6,9 +6,10 @@ import * as fc from "fast-check";
 import { describe, expect, test } from "vitest";
 import { toCalendarDate, toKey as key } from "../src/calendar.ts";
 import { type CalendarDate, ERAS, type Era, toWarekiParts, wareki } from "../src/index.ts";
-import { findEra } from "../src/wareki.ts";
 
 const MEIJI_START = key(ERAS.at(-1)!.start);
+
+const eraOf = (date: CalendarDate): Era | undefined => toWarekiParts(date)?.era;
 
 const pad = (n: number, width: number): string => String(n).padStart(width, "0");
 
@@ -40,6 +41,9 @@ const daysInMonthOracle = (year: number, month: number): number => {
 const exists = ({ year, month, day }: CalendarDate): boolean =>
   day <= daysInMonthOracle(year, month);
 
+/** Like {@link anyDate}, but only dates that exist */
+const realDate = anyDate.filter(exists);
+
 const lexLe = (a: CalendarDate, b: CalendarDate): boolean =>
   a.year < b.year ||
   (a.year === b.year && (a.month < b.month || (a.month === b.month && a.day <= b.day)));
@@ -51,14 +55,14 @@ describe("properties proved in Lean", () => {
 
   test("eraOfKey_eq_none_iff: no era exactly before Meiji", () => {
     fc.assert(
-      fc.property(anyDate, (date) => (findEra(date) === undefined) === key(date) < MEIJI_START),
+      fc.property(realDate, (date) => (eraOf(date) === undefined) === key(date) < MEIJI_START),
     );
   });
 
   test("eraOf_eq_some_iff: the newest era that started on or before the date", () => {
     fc.assert(
-      fc.property(anyDate, (date) => {
-        const era = findEra(date);
+      fc.property(realDate, (date) => {
+        const era = eraOf(date);
         fc.pre(era !== undefined);
         expect(key(era.start)).toBeLessThanOrEqual(key(date));
         const started = ERAS.filter((other) => key(other.start) <= key(date));
@@ -69,10 +73,10 @@ describe("properties proved in Lean", () => {
 
   test("eraOf_mono: eras never go backwards", () => {
     fc.assert(
-      fc.property(anyDate, anyDate, (a, b) => {
+      fc.property(realDate, realDate, (a, b) => {
         const [earlier, later] = key(a) <= key(b) ? [a, b] : [b, a];
-        const e1 = findEra(earlier);
-        const e2 = findEra(later);
+        const e1 = eraOf(earlier);
+        const e2 = eraOf(later);
         fc.pre(e1 !== undefined && e2 !== undefined);
         expect(ord(e1)).toBeLessThanOrEqual(ord(e2));
       }),
@@ -81,7 +85,7 @@ describe("properties proved in Lean", () => {
 
   test("one_le_eraYear / eraYear_eq_one_iff", () => {
     fc.assert(
-      fc.property(anyDate, (date) => {
+      fc.property(realDate, (date) => {
         const parts = toWarekiParts(date);
         fc.pre(parts !== undefined);
         expect(parts.year).toBeGreaterThanOrEqual(1);
@@ -93,10 +97,9 @@ describe("properties proved in Lean", () => {
   test("renderInput: render for dates that exist, undefined otherwise", () => {
     fc.assert(
       fc.property(anyDate, (date) => {
-        const era = findEra(date);
-        const eraYear = era && date.year - era.start.year + 1;
-        const rendered = era
-          ? `${era.name}${eraYear === 1 ? "元" : String(eraYear)}`
+        const parts = toWarekiParts(date);
+        const rendered = parts
+          ? `${parts.era.name}${parts.year === 1 ? "元" : parts.year}`
           : String(date.year);
         expect(wareki(date)).toBe(exists(date) ? rendered : undefined);
       }),
@@ -118,7 +121,7 @@ describe("agreement between input forms", () => {
     fc.assert(
       fc.property(fc.date({ noInvalidDate: true }), (date) => {
         const local = { year: date.getFullYear(), month: date.getMonth() + 1, day: date.getDate() };
-        expect(wareki(date)).toBe(wareki(local));
+        expect(toCalendarDate(date)).toEqual(local);
       }),
     );
   });
