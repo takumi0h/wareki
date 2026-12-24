@@ -125,7 +125,7 @@ npm token anywhere and every version carries a
 
 1. In a pull request that changes the package, run `pnpm changeset`, pick the bump and describe the change. This adds a file to `.changeset/`.
 2. When it is merged, the release workflow (`.github/workflows/release.yml`) opens or updates a "chore: release" pull request that bumps `package.json` and writes `CHANGELOG.md`.
-3. Merging that pull request publishes to npm, tags `vX.Y.Z` and creates a GitHub release.
+3. Merging that pull request publishes to npm once CI passes on `main`, tags `vX.Y.Z` and creates a GitHub release.
 
 Nothing is published until step 3. `pnpm changeset status` shows what the next release will be.
 
