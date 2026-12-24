@@ -14,11 +14,7 @@ theorem key_le_iff_lexLe {a b : CalendarDate} (ha : a.Valid) (hb : b.Valid) :
     a.key ≤ b.key ↔ a.LexLe b := by
   unfold CalendarDate.Valid at ha hb
   unfold CalendarDate.key CalendarDate.LexLe
-  constructor
-  · intro h
-    omega
-  · intro h
-    omega
+  omega
 
 /-- For valid dates, equal keys mean equal dates. -/
 theorem key_inj {a b : CalendarDate} (ha : a.Valid) (hb : b.Valid) (h : a.key = b.key) :
@@ -110,7 +106,8 @@ theorem eraOfKey_mono {k₁ k₂ : Int} {e₁ e₂ : Era} (hk : k₁ ≤ k₂)
     (h₁ : eraOfKey k₁ = some e₁) (h₂ : eraOfKey k₂ = some e₂) : e₁.ord ≤ e₂.ord := by
   have r₁ := inRange_of_eraOfKey h₁
   have r₂ := inRange_of_eraOfKey h₂
-  cases e₁ <;> cases e₂ <;> simp only [Era.InRange, Era.ord, Era.start, CalendarDate.key] at r₁ r₂ ⊢ <;> omega
+  cases e₁ <;> cases e₂ <;>
+    simp only [Era.InRange, Era.ord, Era.start, CalendarDate.key] at r₁ r₂ ⊢ <;> omega
 
 theorem eraOf_mono {d₁ d₂ : CalendarDate} {e₁ e₂ : Era} (hd : d₁.key ≤ d₂.key)
     (h₁ : eraOf d₁ = some e₁) (h₂ : eraOf d₂ = some e₂) : e₁.ord ≤ e₂.ord :=

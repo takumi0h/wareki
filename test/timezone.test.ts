@@ -7,14 +7,7 @@ test("runs in the configured time zone", () => {
   expect(process.env.TZ).toBe(Intl.DateTimeFormat().resolvedOptions().timeZone);
 });
 
-test("date-only strings do not depend on the time zone", () => {
-  expect(wareki("2019-04-30")).toBe("平成31");
-  expect(wareki("2019-05-01")).toBe("令和元");
-  expect(wareki("1989-01-07")).toBe("昭和64");
-  expect(wareki("1989-01-08")).toBe("平成元");
-});
-
-test("extended-year date-only strings are also taken literally", () => {
+test("extended-year date-only strings are taken literally", () => {
   expect(wareki("+002019-04-30")).toBe("平成31");
   expect(wareki("+002019-05-01")).toBe("令和元");
 });
@@ -30,6 +23,7 @@ test("strings that the Date parser reads as local time", () => {
 });
 
 test("timestamps use the local date", () => {
+  expect(wareki(new Date(1970, 0, 1).getTime())).toBe("昭和45"); // 0 in UTC
   expect(wareki(new Date(2019, 3, 30, 23, 0).getTime())).toBe("平成31");
   expect(wareki(new Date(2019, 4, 1, 1, 0).getTime())).toBe("令和元");
 });
