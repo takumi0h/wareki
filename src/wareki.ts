@@ -19,17 +19,6 @@ export interface WarekiParts {
 }
 
 /**
- * Returns the era a calendar date belongs to, or `undefined` before Meiji.
- *
- * This is the newest era that started on or before `date`
- * (`eraOf_eq_some_iff` in `lean/Wareki/Proofs.lean`).
- */
-export function findEra(date: CalendarDate): Era | undefined {
-  const key = toKey(date);
-  return ERAS.find((era) => toKey(era.start) <= key);
-}
-
-/**
  * Splits a date into its era and era year. Returns `undefined` for an invalid date or a date before Meiji.
  *
  * @example
@@ -42,9 +31,15 @@ export function toWarekiParts(value?: DateInput): WarekiParts | undefined {
   return date && partsOf(date);
 }
 
-/** Era and era year of a calendar date (`eraOf` and `eraYear` in Lean) */
+/**
+ * Era and era year of a calendar date (`eraOf` and `eraYear` in Lean), or `undefined` before Meiji.
+ *
+ * The era is the newest one that started on or before `date`
+ * (`eraOf_eq_some_iff` in `lean/Wareki/Proofs.lean`).
+ */
 function partsOf(date: CalendarDate): WarekiParts | undefined {
-  const era = findEra(date);
+  const key = toKey(date);
+  const era = ERAS.find(({ start }) => toKey(start) <= key);
   return era && { era, year: date.year - era.start.year + 1 };
 }
 
@@ -69,10 +64,7 @@ export function wareki(value?: DateInput, opts: Options = {}): string | undefine
   if (date === undefined) {
     return undefined;
   }
-  const suffix = opts.unit === true ? "年" : "";
   const parts = partsOf(date);
-  if (parts === undefined) {
-    return `${date.year}${suffix}`;
-  }
-  return `${parts.era.name}${parts.year === 1 ? "元" : parts.year}${suffix}`;
+  const year = parts ? `${parts.era.name}${parts.year === 1 ? "元" : parts.year}` : `${date.year}`;
+  return opts.unit === true ? `${year}年` : year;
 }

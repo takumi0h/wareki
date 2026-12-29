@@ -78,14 +78,9 @@ function fromDate(date: Date): CalendarDate | undefined {
 const isDateLike = (value: DateLike | InstantLike): value is DateLike => "year" in value;
 
 function fromDateLike(value: DateLike): CalendarDate | undefined {
-  let iso = value;
-  if (value.calendarId !== undefined && value.calendarId !== "iso8601") {
-    if (value.withCalendar === undefined) {
-      return undefined;
-    }
-    iso = value.withCalendar("iso8601");
-  }
-  return realDate(iso.year, iso.month, iso.day);
+  const isIso = value.calendarId === undefined || value.calendarId === "iso8601";
+  const iso = isIso ? value : value.withCalendar?.("iso8601");
+  return iso && realDate(iso.year, iso.month, iso.day);
 }
 
 /** Leap year in the proleptic Gregorian calendar (`isLeapYear` in Lean) */

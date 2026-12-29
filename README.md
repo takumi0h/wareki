@@ -78,8 +78,7 @@ ERAS.map((era) => era.name);
 | `one_le_eraYear` / `eraYear_eq_one_iff` | The era year is at least 1, and is 1 ("元") only in the year the era started                     |
 | `render_first_year` and others          | Properties of the formatted output ("元" for the first year, Gregorian year before Meiji)        |
 
-`lean/WarekiTest` adds
-property-based checks with [Plausible](https://github.com/leanprover-community/plausible), run by `lake test`,
+`lean/WarekiTest` adds property-based checks with [Plausible](https://github.com/leanprover-community/plausible), run by `lake test`,
 including a conjecture it refutes (no era lasts more than 64 years; Reiwa 65 is 2083).
 
 The TypeScript implementation is checked against test vectors (`lean/vectors.json`, about 4,300 cases, including days that do not exist) printed by the Lean reference implementation.
@@ -97,9 +96,9 @@ pnpm proof:vectors
 
 ```sh
 pnpm install
-pnpm test          # Vitest: unit, property-based (fast-check) and type tests, in 5 time zones
+pnpm test          # Vitest: unit and property-based (fast-check) tests, in 5 time zones
 pnpm test:mutation # mutator mutation testing (no surviving mutant allowed)
-pnpm check         # type check (TypeScript 7)
+pnpm check         # type check (TypeScript 7), including the type tests
 pnpm lint          # oxlint, including type-aware rules (tsgolint)
 pnpm format        # oxfmt
 pnpm build         # tsdown (ESM + type declarations), checked by publint and arethetypeswrong
@@ -112,7 +111,7 @@ pnpm build         # tsdown (ESM + type declarations), checked by publint and ar
 - **Property-based tests** (`test/properties.test.ts`): the Lean theorems are checked against the TypeScript code on random inputs with [fast-check](https://fast-check.dev/), and the results are compared with ICU's Japanese calendar (`Intl`).
 - **Time zones**: every test runs in UTC, Asia/Tokyo, America/Los_Angeles, Pacific/Kiritimati (UTC+14) and Pacific/Pago_Pago (UTC−11) as separate Vitest projects.
 - **Type tests** (`test/*.test-d.ts`): the public types are checked with `expectTypeOf` by `pnpm check`.
-- **Mutation testing**: [Stryker](https://stryker-mutator.io/) changes the source in small ways and checks that some test fails for each change.
+- **Mutation testing**: [mutator](https://github.com/mizchi/mutator) changes the source in small ways and checks that some test fails for each change.
 
 pnpm refuses to install package versions published less than a day ago (`minimumReleaseAge`), and Dependabot waits for the same period.
 

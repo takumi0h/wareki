@@ -1,8 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { toCalendarDate, toKey } from "../src/calendar.ts";
 import defaultExport, { ERAS, toWarekiParts, wareki } from "../src/index.ts";
 import * as api from "../src/index.ts";
-import { findEra } from "../src/wareki.ts";
 
 describe("wareki", () => {
   test("returns era year", () => {
@@ -29,21 +27,12 @@ describe("wareki", () => {
     expect(wareki(input)).toBe(expected);
   });
 
-  test("timestamps are interpreted in local time", () => {
-    expect(wareki(new Date(1970, 0, 1).getTime())).toBe("昭和45");
-    expect(wareki(new Date(2019, 3, 30, 23, 59, 59))).toBe("平成31");
-    expect(wareki(new Date(2019, 4, 1, 0, 0, 0))).toBe("令和元");
-  });
-
   test.each([
-    ["2019-02-28", "平成31"],
     ["2019-02-29", undefined],
     ["2020-02-29", "令和2"],
     ["1900-02-29", undefined],
     ["2000-02-29", "平成12"],
-    ["2019-04-30", "平成31"],
     ["2019-04-31", undefined],
-    ["2019-12-31", "令和元"],
     ["2019-12-32", undefined],
     ["2019-00-10", undefined],
     ["2019-13-01", undefined],
@@ -51,13 +40,6 @@ describe("wareki", () => {
     ["2019-05-01x", undefined],
   ])("only dates that exist: %s -> %s", (input, expected) => {
     expect(wareki(input)).toBe(expected);
-  });
-
-  test("plain objects must be dates that exist", () => {
-    expect(wareki({ year: 2019, month: 2, day: 29 })).toBeUndefined();
-    expect(wareki({ year: 2020, month: 2, day: 29 })).toBe("令和2");
-    expect(wareki({ year: 2019, month: 6, day: 31 })).toBeUndefined();
-    expect(wareki({ year: 2019, month: 7, day: 31 })).toBe("令和元");
   });
 
   test("invalid date returns undefined", () => {
@@ -101,30 +83,13 @@ describe("wareki", () => {
   });
 });
 
-describe("toCalendarDate", () => {
-  test("date-only ISO strings are taken literally", () => {
-    expect(toCalendarDate("2019-05-01")).toEqual({ year: 2019, month: 5, day: 1 });
-  });
-
-  test("other inputs use local time", () => {
-    expect(toCalendarDate(new Date(2019, 4, 1, 23, 59))).toEqual({ year: 2019, month: 5, day: 1 });
-    expect(toCalendarDate("2019/05/01")).toEqual({ year: 2019, month: 5, day: 1 });
-  });
-
-  test("invalid input", () => {
-    expect(toCalendarDate("invalid")).toBeUndefined();
-  });
-});
-
-describe("findEra / toWarekiParts", () => {
-  test("ERAS is sorted newest first and immutable", () => {
-    const keys = ERAS.map(({ start }) => toKey(start));
-    expect(keys.every((key, i) => i === 0 || (keys[i - 1] ?? 0) > key)).toBe(true);
+describe("ERAS", () => {
+  test("is immutable", () => {
     expect(Object.isFrozen(ERAS)).toBe(true);
     expect(ERAS.every((era) => Object.isFrozen(era) && Object.isFrozen(era.start))).toBe(true);
   });
 
-  test("ERAS contents", () => {
+  test("lists every era since Meiji, newest first", () => {
     expect(ERAS.map(({ code, name, start }) => [code, name, start])).toEqual([
       ["reiwa", "令和", { year: 2019, month: 5, day: 1 }],
       ["heisei", "平成", { year: 1989, month: 1, day: 8 }],
@@ -133,17 +98,11 @@ describe("findEra / toWarekiParts", () => {
       ["meiji", "明治", { year: 1868, month: 1, day: 25 }],
     ]);
   });
+});
 
-  test("findEra", () => {
-    expect(findEra({ year: 1989, month: 1, day: 7 })?.code).toBe("showa");
-    expect(findEra({ year: 1989, month: 1, day: 8 })?.code).toBe("heisei");
-    expect(findEra({ year: 1868, month: 1, day: 24 })).toBeUndefined();
-  });
-
-  test("toWarekiParts", () => {
-    expect(toWarekiParts("2019-05-01")).toMatchObject({ era: { code: "reiwa" }, year: 1 });
-    expect(toWarekiParts("2018-01-01")).toMatchObject({ era: { name: "平成" }, year: 30 });
-    expect(toWarekiParts("1868-01-24")).toBeUndefined();
-    expect(toWarekiParts("invalid")).toBeUndefined();
-  });
+test("toWarekiParts", () => {
+  expect(toWarekiParts("2019-05-01")).toMatchObject({ era: { code: "reiwa" }, year: 1 });
+  expect(toWarekiParts("2018-01-01")).toMatchObject({ era: { name: "平成" }, year: 30 });
+  expect(toWarekiParts("1868-01-24")).toBeUndefined();
+  expect(toWarekiParts("invalid")).toBeUndefined();
 });

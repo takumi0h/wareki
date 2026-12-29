@@ -57,6 +57,8 @@ describe("plain date objects", () => {
     { year: 2019, month: 13, day: 1 },
     { year: 2019, month: 5, day: 0 },
     { year: 2019, month: 5, day: 32 },
+    { year: 2019, month: 2, day: 29 },
+    { year: 2019, month: 6, day: 31 },
     { year: 2019.5, month: 5, day: 1 },
     { year: Number.NaN, month: 5, day: 1 },
     { year: 2019, month: 5, day: 1, calendarId: "japanese" },

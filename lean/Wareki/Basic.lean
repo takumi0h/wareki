@@ -5,7 +5,7 @@ Reference model of the TypeScript implementation (`src/`).
 
 * `CalendarDate`: a calendar date without a time zone (`src/calendar.ts`)
 * `Era` / `Era.start`: eras and their start dates (`src/eras.ts`)
-* `eraOf`: the era a date belongs to (`findEra` in `src/wareki.ts`)
+* `eraOf`: the era a date belongs to (`partsOf` in `src/wareki.ts`)
 * `render`: the formatted era year (`wareki` in `src/wareki.ts`, with `unit: false`)
 -/
 

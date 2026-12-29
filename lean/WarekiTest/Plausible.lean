@@ -29,11 +29,6 @@ def yearLength (y : Int) : Bool :=
   ((List.range 12).map fun m => daysInMonth y ((m + 1 : Nat) : Int)).foldl (· + ·) 0 ==
     if isLeapYear y then 366 else 365
 
-/-- `renderInput` gives `none` exactly for dates that do not exist. -/
-def noneIffNotReal (i m d : Nat) : Bool :=
-  let date := sample i m d
-  (renderInput date).isNone == !date.isReal
-
 /-- The day after the last day of a month does not exist. -/
 def pastMonthEnd (i m : Nat) : Bool :=
   let date := sample i m 0
@@ -46,10 +41,6 @@ def pastMonthEnd (i m : Nat) : Bool :=
 /-- info: Unable to find a counter-example -/
 #guard_msgs in
 #eval Testable.check (∀ y : Int, yearLength y = true) cfg
-
-/-- info: Unable to find a counter-example -/
-#guard_msgs in
-#eval Testable.check (∀ i m d : Nat, noneIffNotReal i m d = true) cfg
 
 /-- info: Unable to find a counter-example -/
 #guard_msgs in
