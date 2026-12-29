@@ -1,9 +1,12 @@
 export { type CalendarDate, type DateInput, type DateLike, type InstantLike } from "./calendar.ts";
 export { ERAS, type Era, type EraCode } from "./eras.ts";
 export {
-  type Options,
+  fromWareki,
+  type GregorianDate,
+  type ToWarekiOptions,
+  toWareki,
+  toWareki as default,
+  toWareki as wareki,
   toWarekiParts,
-  wareki,
-  wareki as default,
   type WarekiParts,
 } from "./wareki.ts";

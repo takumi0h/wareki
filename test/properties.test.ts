@@ -5,7 +5,14 @@
 import * as fc from "fast-check";
 import { describe, expect, test } from "vitest";
 import { toCalendarDate, toKey as key } from "../src/calendar.ts";
-import { type CalendarDate, ERAS, type Era, toWarekiParts, wareki } from "../src/index.ts";
+import {
+  type CalendarDate,
+  ERAS,
+  type Era,
+  fromWareki,
+  toWarekiParts,
+  toWareki,
+} from "../src/index.ts";
 
 const MEIJI_START = key(ERAS.at(-1)!.start);
 
@@ -101,7 +108,30 @@ describe("properties proved in Lean", () => {
         const rendered = parts
           ? `${parts.era.name}${parts.year === 1 ? "元" : parts.year}`
           : String(date.year);
-        expect(wareki(date)).toBe(exists(date) ? rendered : undefined);
+        expect(toWareki(date)).toBe(exists(date) ? rendered : undefined);
+      }),
+    );
+  });
+});
+
+describe("fromWareki is the inverse of wareki", () => {
+  test("yearOfEra_eq_some_iff: era years convert back to the year", () => {
+    fc.assert(
+      fc.property(realDate, fc.boolean(), (date, unit) => {
+        fc.pre(key(date) >= MEIJI_START);
+        expect(fromWareki(toWareki(date, { unit })!)).toEqual({ year: date.year });
+      }),
+    );
+  });
+
+  test("dateOfEra_eq_some_iff: exactly the dates of the era convert back", () => {
+    fc.assert(
+      fc.property(anyDate, fc.constantFrom(...ERAS), (date, era) => {
+        const eraYear = date.year - era.start.year + 1;
+        const belongs = exists(date) && eraOf(date) === era;
+        expect(fromWareki(`${era.name}${eraYear}年${date.month}月${date.day}日`)).toEqual(
+          belongs ? date : undefined,
+        );
       }),
     );
   });
@@ -112,7 +142,7 @@ describe("agreement between input forms", () => {
     fc.assert(
       fc.property(validDate(1000, 9999), (date) => {
         expect(toCalendarDate(iso(date))).toEqual(exists(date) ? date : undefined);
-        expect(wareki(iso(date))).toBe(wareki(date));
+        expect(toWareki(iso(date))).toBe(toWareki(date));
       }),
     );
   });
@@ -150,7 +180,7 @@ describe("agreement with ICU's Japanese calendar (Intl)", () => {
             .filter(({ type }) => type === "era" || type === "year")
             .map(({ value }) => value)
             .join("");
-          const ours = wareki({
+          const ours = toWareki({
             year: date.getUTCFullYear(),
             month: date.getUTCMonth() + 1,
             day: date.getUTCDate(),

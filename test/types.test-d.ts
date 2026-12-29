@@ -5,18 +5,20 @@ import {
   type Era,
   type EraCode,
   ERAS,
+  fromWareki,
+  type GregorianDate,
   toWarekiParts,
   type WarekiParts,
-  wareki,
+  toWareki,
 } from "../src/index.ts";
 import type { Temporal } from "temporal-polyfill";
 
 describe("public types", () => {
-  test("wareki", () => {
-    expectTypeOf(wareki).parameter(0).toEqualTypeOf<DateInput>();
-    expectTypeOf(wareki).returns.toEqualTypeOf<string | undefined>();
-    expectTypeOf(wareki).toBeCallableWith();
-    expectTypeOf(wareki).toBeCallableWith("2019-05-01", { unit: true });
+  test("toWareki", () => {
+    expectTypeOf(toWareki).parameter(0).toEqualTypeOf<DateInput>();
+    expectTypeOf(toWareki).returns.toEqualTypeOf<string | undefined>();
+    expectTypeOf(toWareki).toBeCallableWith();
+    expectTypeOf(toWareki).toBeCallableWith("2019-05-01", { unit: true });
   });
 
   test("accepted inputs", () => {
@@ -35,7 +37,7 @@ describe("public types", () => {
     expectTypeOf<boolean>().not.toExtend<DateInput>();
     expectTypeOf<{ year: number }>().not.toExtend<DateInput>();
     // @ts-expect-error unknown option
-    wareki("2019-05-01", { suffix: true });
+    toWareki("2019-05-01", { suffix: true });
   });
 
   test("eras", () => {
@@ -43,6 +45,18 @@ describe("public types", () => {
     expectTypeOf<Era["code"]>().toEqualTypeOf<EraCode>();
     expectTypeOf<EraCode>().toEqualTypeOf<"meiji" | "taisho" | "showa" | "heisei" | "reiwa">();
     expectTypeOf(toWarekiParts).returns.toEqualTypeOf<WarekiParts | undefined>();
+  });
+
+  test("fromWareki", () => {
+    expectTypeOf(fromWareki("平成30年")).toEqualTypeOf<GregorianDate | undefined>();
+    expectTypeOf(fromWareki("平成30年", {})).toEqualTypeOf<GregorianDate | undefined>();
+    expectTypeOf(fromWareki("平成30年", { as: "date" })).toEqualTypeOf<Date | undefined>();
+    // @ts-expect-error unknown output
+    fromWareki("平成30年", { as: "temporal" });
+    const date = fromWareki("令和元年5月1日");
+    if (date?.month !== undefined) {
+      expectTypeOf(date).toEqualTypeOf<CalendarDate>();
+    }
   });
 
   test("results are read-only", () => {

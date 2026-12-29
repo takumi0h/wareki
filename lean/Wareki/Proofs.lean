@@ -178,6 +178,60 @@ example : (CalendarDate.mk 1900 2 29).isReal = false := by decide
 example : (CalendarDate.mk 2000 2 29).isReal = true := by decide
 example : (CalendarDate.mk 2019 4 31).isReal = false := by decide
 
+/-! ## Conversion back to the Gregorian calendar -/
+
+/-- **Inverse**: `dateOfEra` returns exactly the existing date with that era, era year, month
+and day. -/
+theorem dateOfEra_eq_some_iff (e : Era) (n m d : Int) (date : CalendarDate) :
+    dateOfEra e n m d = some date ↔
+      date.isReal = true ∧ eraOf date = some e ∧ eraYear e date = n ∧
+        date.month = m ∧ date.day = d := by
+  unfold dateOfEra
+  constructor
+  · intro h
+    simp only [Option.ite_none_right_eq_some, Option.some.injEq] at h
+    obtain ⟨⟨hr, he⟩, rfl⟩ := h
+    refine ⟨hr, he, ?_, rfl, rfl⟩
+    simp only [eraYear, gregorianYear]
+    omega
+  · rintro ⟨hr, he, rfl, rfl, rfl⟩
+    have hy : gregorianYear e (eraYear e date) = date.year := by
+      unfold gregorianYear eraYear
+      omega
+    simp [hy, hr, he]
+
+/-- **Inverse**: `yearOfEra` returns a year exactly when some existing date in it has that era
+and era year, so checking the first and last day of the year is enough. -/
+theorem yearOfEra_eq_some_iff (e : Era) (n y : Int) :
+    yearOfEra e n = some y ↔
+      ∃ date : CalendarDate, date.isReal = true ∧ date.year = y ∧ eraOf date = some e ∧
+        eraYear e date = n := by
+  unfold yearOfEra
+  constructor
+  · intro h
+    simp only [Option.ite_none_right_eq_some, Option.some.injEq] at h
+    obtain ⟨he | he, rfl⟩ := h
+    · refine ⟨_, ?_, rfl, he, ?_⟩
+      · simp [CalendarDate.isReal, daysInMonth]
+      · simp only [eraYear, gregorianYear]
+        omega
+    · refine ⟨_, ?_, rfl, he, ?_⟩
+      · simp [CalendarDate.isReal, daysInMonth]
+      · simp only [eraYear, gregorianYear]
+        omega
+  · rintro ⟨date, hr, rfl, he, rfl⟩
+    have hy : gregorianYear e (eraYear e date) = date.year := by
+      unfold gregorianYear eraYear
+      omega
+    have hv := CalendarDate.valid_of_isReal hr
+    unfold CalendarDate.Valid at hv
+    have h : eraOf ⟨date.year, 1, 1⟩ = some e ∨ eraOf ⟨date.year, 12, 31⟩ = some e := by
+      unfold eraOf at he ⊢
+      rw [eraOfKey_eq_some_iff] at he ⊢
+      rw [eraOfKey_eq_some_iff]
+      cases e <;> simp only [Era.InRange, Era.start, CalendarDate.key] at he ⊢ <;> omega
+    simp [hy, h]
+
 /-! ## Concrete examples around era boundaries
 
 The formatted strings are checked against the TypeScript implementation through the test
