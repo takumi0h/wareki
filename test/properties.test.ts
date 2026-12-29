@@ -11,7 +11,7 @@ import {
   type Era,
   fromWareki,
   toWarekiParts,
-  wareki,
+  toWareki,
 } from "../src/index.ts";
 
 const MEIJI_START = key(ERAS.at(-1)!.start);
@@ -108,7 +108,7 @@ describe("properties proved in Lean", () => {
         const rendered = parts
           ? `${parts.era.name}${parts.year === 1 ? "元" : parts.year}`
           : String(date.year);
-        expect(wareki(date)).toBe(exists(date) ? rendered : undefined);
+        expect(toWareki(date)).toBe(exists(date) ? rendered : undefined);
       }),
     );
   });
@@ -119,7 +119,7 @@ describe("fromWareki is the inverse of wareki", () => {
     fc.assert(
       fc.property(realDate, fc.boolean(), (date, unit) => {
         fc.pre(key(date) >= MEIJI_START);
-        expect(fromWareki(wareki(date, { unit })!)).toEqual({ year: date.year });
+        expect(fromWareki(toWareki(date, { unit })!)).toEqual({ year: date.year });
       }),
     );
   });
@@ -142,7 +142,7 @@ describe("agreement between input forms", () => {
     fc.assert(
       fc.property(validDate(1000, 9999), (date) => {
         expect(toCalendarDate(iso(date))).toEqual(exists(date) ? date : undefined);
-        expect(wareki(iso(date))).toBe(wareki(date));
+        expect(toWareki(iso(date))).toBe(toWareki(date));
       }),
     );
   });
@@ -180,7 +180,7 @@ describe("agreement with ICU's Japanese calendar (Intl)", () => {
             .filter(({ type }) => type === "era" || type === "year")
             .map(({ value }) => value)
             .join("");
-          const ours = wareki({
+          const ours = toWareki({
             year: date.getUTCFullYear(),
             month: date.getUTCMonth() + 1,
             day: date.getUTCDate(),

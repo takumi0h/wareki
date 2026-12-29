@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { wareki } from "../src/index.ts";
+import { toWareki } from "../src/index.ts";
 import json from "../lean/vectors.json" with { type: "json" };
 
 /**
@@ -20,7 +20,7 @@ describe("conformance with the Lean specification", () => {
   });
 
   test("every vector matches", () => {
-    const mismatches = vectors.filter(({ date, expected }) => wareki(date) !== expected);
+    const mismatches = vectors.filter(({ date, expected }) => toWareki(date) !== expected);
     expect(mismatches).toEqual([]);
   });
 });

@@ -3,9 +3,10 @@ export { ERAS, type Era, type EraCode } from "./eras.ts";
 export {
   fromWareki,
   type GregorianDate,
-  type Options,
+  type ToWarekiOptions,
+  toWareki,
+  toWareki as default,
+  toWareki as wareki,
   toWarekiParts,
-  wareki,
-  wareki as default,
   type WarekiParts,
 } from "./wareki.ts";

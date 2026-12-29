@@ -11,40 +11,40 @@ npm install wareki
 ## Usage
 
 The package is ESM-only. On Node.js 22.12+ it can also be loaded with `require()`:
-`const { default: wareki } = require("wareki")`.
+`const { toWareki } = require("wareki")`.
 
 ```js
-import wareki from "wareki";
+import { toWareki } from "wareki";
 
-wareki("1989-01-07");
+toWareki("1989-01-07");
 // -> "昭和64"
-wareki("1989-01-08");
+toWareki("1989-01-08");
 // -> "平成元"
-wareki("2018-08-01", { unit: true });
+toWareki("2018-08-01", { unit: true });
 // -> "平成30年"
-wareki("2019-05-01");
+toWareki("2019-05-01");
 // -> "令和元"
-wareki("1868-01-24");
+toWareki("1868-01-24");
 // -> "1868" (before Meiji, the Gregorian year)
-wareki("invalid");
+toWareki("invalid");
 // -> undefined
 ```
 
-Called without arguments, it converts the current date.
+Called without arguments, it converts the current date. `wareki` and the default export are aliases of `toWareki`.
 
 ### How dates are interpreted
 
 - `"YYYY-MM-DD"` strings are taken as the literal calendar date, independent of the runtime time zone.
-  Only dates that exist are accepted: `wareki("2019-02-29")` is `undefined`.
+  Only dates that exist are accepted: `toWareki("2019-02-29")` is `undefined`.
 - `Temporal.PlainDate`, `Temporal.PlainDateTime` and `Temporal.ZonedDateTime` use their own date
   (a `ZonedDateTime` in its own time zone). Non-ISO calendars are converted to ISO.
   Plain `{ year, month, day }` objects work the same way.
 - `Date` objects, timestamps, `Temporal.Instant` and other strings use the date in the runtime's local time.
 
 ```js
-wareki(Temporal.PlainDate.from("2019-05-01"));
+toWareki(Temporal.PlainDate.from("2019-05-01"));
 // -> "令和元"
-wareki(Temporal.Instant.from("2019-04-30T15:00:00Z").toZonedDateTimeISO("Asia/Tokyo"));
+toWareki(Temporal.Instant.from("2019-04-30T15:00:00Z").toZonedDateTimeISO("Asia/Tokyo"));
 // -> "令和元"
 ```
 
@@ -63,6 +63,16 @@ fromWareki("昭和65年");
 // -> undefined (Showa ended in its 64th year)
 fromWareki("平成31年5月1日");
 // -> undefined (Reiwa had started)
+```
+
+With `{ as: "date" }` it returns a `Date` at midnight in the runtime's local time, or `undefined` if there is
+no month and day. For Temporal, pass the plain date to `Temporal.PlainDate.from`:
+
+```js
+fromWareki("令和元年5月1日", { as: "date" });
+// -> new Date(2019, 4, 1)
+Temporal.PlainDate.from(fromWareki("令和元年5月1日"));
+// -> 2019-05-01
 ```
 
 Months and days are always Gregorian. Japan used a lunisolar calendar until the end of 1872 (Meiji 5),

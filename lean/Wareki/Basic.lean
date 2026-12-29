@@ -6,7 +6,7 @@ Reference model of the TypeScript implementation (`src/`).
 * `CalendarDate`: a calendar date without a time zone (`src/calendar.ts`)
 * `Era` / `Era.start`: eras and their start dates (`src/eras.ts`)
 * `eraOf`: the era a date belongs to (`partsOf` in `src/wareki.ts`)
-* `render`: the formatted era year (`wareki` in `src/wareki.ts`, with `unit: false`)
+* `render`: the formatted era year (`toWareki` in `src/wareki.ts`, with `unit: false`)
 * `dateOfEra` / `yearOfEra`: the inverse, from an era year to a date or year
   (`fromWareki` in `src/wareki.ts`)
 -/
@@ -114,7 +114,7 @@ def render (d : CalendarDate) : String :=
   | none => toString d.year
 
 /-- The result for any input: `render` for dates that exist, `none` otherwise
-(`wareki(…)` in TypeScript, where `none` is `undefined`). -/
+(`toWareki(…)` in TypeScript, where `none` is `undefined`). -/
 def renderInput (d : CalendarDate) : Option String :=
   if d.isReal then some (render d) else none
 

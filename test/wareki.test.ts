@@ -1,14 +1,14 @@
 import { describe, expect, test } from "vitest";
-import defaultExport, { ERAS, fromWareki, toWarekiParts, wareki } from "../src/index.ts";
+import defaultExport, { ERAS, fromWareki, toWarekiParts, toWareki } from "../src/index.ts";
 import * as api from "../src/index.ts";
 
-describe("wareki", () => {
+describe("toWareki", () => {
   test("returns era year", () => {
-    expect(wareki("2018-01-01")).toBe("平成30");
-    expect(wareki("2018/01/01")).toBe("平成30");
-    expect(wareki("2018-1-1")).toBe("平成30");
-    expect(wareki("2018/01/1")).toBe("平成30");
-    expect(wareki(new Date(2018, 0, 1).getTime())).toBe("平成30");
+    expect(toWareki("2018-01-01")).toBe("平成30");
+    expect(toWareki("2018/01/01")).toBe("平成30");
+    expect(toWareki("2018-1-1")).toBe("平成30");
+    expect(toWareki("2018/01/1")).toBe("平成30");
+    expect(toWareki(new Date(2018, 0, 1).getTime())).toBe("平成30");
   });
 
   test.each([
@@ -24,7 +24,7 @@ describe("wareki", () => {
     ["2019-05-01", "令和元"],
     ["2020-01-01", "令和2"],
   ])("era boundary %s -> %s", (input, expected) => {
-    expect(wareki(input)).toBe(expected);
+    expect(toWareki(input)).toBe(expected);
   });
 
   test.each([
@@ -39,46 +39,47 @@ describe("wareki", () => {
     ["x2019-05-01", undefined],
     ["2019-05-01x", undefined],
   ])("only dates that exist: %s -> %s", (input, expected) => {
-    expect(wareki(input)).toBe(expected);
+    expect(toWareki(input)).toBe(expected);
   });
 
   test("invalid date returns undefined", () => {
-    expect(wareki("invalid")).toBeUndefined();
-    expect(wareki("20180101")).toBeUndefined();
-    expect(wareki("2018年1月1日")).toBeUndefined();
-    expect(wareki("")).toBeUndefined();
-    expect(wareki(new Date(NaN))).toBeUndefined();
+    expect(toWareki("invalid")).toBeUndefined();
+    expect(toWareki("20180101")).toBeUndefined();
+    expect(toWareki("2018年1月1日")).toBeUndefined();
+    expect(toWareki("")).toBeUndefined();
+    expect(toWareki(new Date(NaN))).toBeUndefined();
   });
 
   test("with unit option", () => {
-    expect(wareki("1868-01-24", { unit: true })).toBe("1868年");
-    expect(wareki("1868-01-24", { unit: false })).toBe("1868");
-    expect(wareki("2018-01-01", { unit: true })).toBe("平成30年");
-    expect(wareki("2019-05-01", { unit: true })).toBe("令和元年");
-    expect(wareki("2018-01-01", { unit: false })).toBe("平成30");
-    expect(wareki("2018-01-01", {})).toBe("平成30");
-    expect(wareki("2018-01-01", { unit: undefined })).toBe("平成30");
+    expect(toWareki("1868-01-24", { unit: true })).toBe("1868年");
+    expect(toWareki("1868-01-24", { unit: false })).toBe("1868");
+    expect(toWareki("2018-01-01", { unit: true })).toBe("平成30年");
+    expect(toWareki("2019-05-01", { unit: true })).toBe("令和元年");
+    expect(toWareki("2018-01-01", { unit: false })).toBe("平成30");
+    expect(toWareki("2018-01-01", {})).toBe("平成30");
+    expect(toWareki("2018-01-01", { unit: undefined })).toBe("平成30");
   });
 
   test("current date when no argument", () => {
-    expect(wareki()).toMatch(/^令和\d+$/);
-    expect(wareki(undefined)).toMatch(/^令和\d+$/);
+    expect(toWareki()).toMatch(/^令和\d+$/);
+    expect(toWareki(undefined)).toMatch(/^令和\d+$/);
   });
 
   test("far past and future", () => {
-    expect(wareki("2030-01-01")).toBe("令和12");
-    expect(wareki("2100-01-01")).toBe("令和82");
-    expect(wareki("1800-01-01")).toBe("1800");
-    expect(wareki("1000-01-01")).toBe("1000");
+    expect(toWareki("2030-01-01")).toBe("令和12");
+    expect(toWareki("2100-01-01")).toBe("令和82");
+    expect(toWareki("1800-01-01")).toBe("1800");
+    expect(toWareki("1000-01-01")).toBe("1000");
   });
 
-  test("named and default exports are the same function", () => {
-    expect(defaultExport).toBe(wareki);
+  test("wareki and the default export are aliases of toWareki", () => {
+    expect(api.wareki).toBe(toWareki);
+    expect(defaultExport).toBe(toWareki);
   });
 
   test("public runtime API", () => {
     expect(new Set(Object.keys(api))).toEqual(
-      new Set(["ERAS", "default", "fromWareki", "toWarekiParts", "wareki"]),
+      new Set(["ERAS", "default", "fromWareki", "toWareki", "toWarekiParts", "wareki"]),
     );
   });
 });
@@ -170,5 +171,15 @@ describe("fromWareki", () => {
     "令和元年x",
   ])("not an era year or date: %j", (text) => {
     expect(fromWareki(text)).toBeUndefined();
+  });
+
+  test("as: date returns local midnight", () => {
+    const date = fromWareki("令和元年5月1日", { as: "date" });
+    expect(date).toEqual(new Date(2019, 4, 1));
+    expect(toWareki(date)).toBe("令和元");
+  });
+
+  test.each(["平成30年", "平成31年5月1日", "invalid"])("as: date has no result for %s", (text) => {
+    expect(fromWareki(text, { as: "date" })).toBeUndefined();
   });
 });
