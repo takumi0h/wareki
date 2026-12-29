@@ -44,7 +44,7 @@ describe("Temporal input", () => {
 
 test("a date from fromWareki converts to Temporal.PlainDate", () => {
   const date = fromWareki("令和元年5月1日");
-  expect(date?.month !== undefined && Temporal.PlainDate.from(date).toString()).toBe("2019-05-01");
+  expect(date?.day !== undefined && Temporal.PlainDate.from(date).toString()).toBe("2019-05-01");
 });
 
 describe("plain date objects", () => {

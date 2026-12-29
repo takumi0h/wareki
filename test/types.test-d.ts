@@ -8,6 +8,7 @@ import {
   fromWareki,
   type GregorianDate,
   toWarekiParts,
+  toWarekiYears,
   type WarekiParts,
   toWareki,
 } from "../src/index.ts";
@@ -51,12 +52,20 @@ describe("public types", () => {
     expectTypeOf(fromWareki("平成30年")).toEqualTypeOf<GregorianDate | undefined>();
     expectTypeOf(fromWareki("平成30年", {})).toEqualTypeOf<GregorianDate | undefined>();
     expectTypeOf(fromWareki("平成30年", { as: "date" })).toEqualTypeOf<Date | undefined>();
+    expectTypeOf(fromWareki("平成32年4月1日", { as: "date", allowPastEnd: true })).toEqualTypeOf<
+      Date | undefined
+    >();
     // @ts-expect-error unknown output
     fromWareki("平成30年", { as: "temporal" });
     const date = fromWareki("令和元年5月1日");
-    if (date?.month !== undefined) {
+    if (date?.day !== undefined) {
       expectTypeOf(date).toEqualTypeOf<CalendarDate>();
     }
+  });
+
+  test("toWarekiYears", () => {
+    expectTypeOf(toWarekiYears).returns.toEqualTypeOf<string[]>();
+    expectTypeOf(toWarekiYears).toBeCallableWith(2019, { unit: true, short: true });
   });
 
   test("results are read-only", () => {

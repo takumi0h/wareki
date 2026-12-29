@@ -232,6 +232,45 @@ theorem yearOfEra_eq_some_iff (e : Era) (n y : Int) :
       cases e <;> simp only [Era.InRange, Era.start, CalendarDate.key] at he ⊢ <;> omega
     simp [hy, h]
 
+theorem le_daysInMonth (y m : Int) : 28 ≤ daysInMonth y m := by
+  unfold daysInMonth
+  repeat' split
+  all_goals omega
+
+/-- **Inverse**: `monthOfEra` returns a year exactly when some existing date in that month has that
+era and era year, so checking the first and last day of the month is enough. -/
+theorem monthOfEra_eq_some_iff (e : Era) (n m y : Int) :
+    monthOfEra e n m = some y ↔
+      ∃ date : CalendarDate, date.isReal = true ∧ date.year = y ∧ date.month = m ∧
+        eraOf date = some e ∧ eraYear e date = n := by
+  unfold monthOfEra
+  simp only [Option.isSome_iff_exists, dateOfEra_eq_some_iff, Option.ite_none_right_eq_some,
+    Option.some.injEq]
+  constructor
+  · rintro ⟨⟨date, hr, he, hn, hm, _⟩ | ⟨date, hr, he, hn, hm, _⟩, rfl⟩ <;>
+      exact ⟨date, hr, by simp only [eraYear, gregorianYear] at hn ⊢; omega, hm, he, hn⟩
+  · rintro ⟨date, hr, rfl, rfl, he, rfl⟩
+    have hy : gregorianYear e (eraYear e date) = date.year := by
+      unfold gregorianYear eraYear
+      omega
+    refine ⟨?_, hy⟩
+    rw [hy]
+    have h28 := le_daysInMonth date.year date.month
+    have h31 := daysInMonth_le_31 date.year date.month
+    have hd := hr
+    simp only [CalendarDate.isReal, decide_eq_true_eq] at hd
+    have h : eraOf ⟨date.year, date.month, 1⟩ = some e ∨
+        eraOf ⟨date.year, date.month, daysInMonth date.year date.month⟩ = some e := by
+      unfold eraOf at he ⊢
+      rw [eraOfKey_eq_some_iff] at he ⊢
+      rw [eraOfKey_eq_some_iff]
+      cases e <;> simp only [Era.InRange, Era.start, CalendarDate.key] at he ⊢ <;> omega
+    refine h.imp
+      (fun h => ⟨⟨date.year, date.month, 1⟩, ?_, h, rfl, rfl, rfl⟩)
+      (fun h => ⟨⟨date.year, date.month, daysInMonth date.year date.month⟩, ?_, h, rfl, rfl, rfl⟩) <;>
+      · simp only [CalendarDate.isReal, decide_eq_true_eq]
+        omega
+
 /-! ## Concrete examples around era boundaries
 
 The formatted strings are checked against the TypeScript implementation through the test

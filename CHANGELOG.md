@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `fromWareki` converts era years and dates back to the Gregorian calendar (`"平成30年"` to `{ year: 2018 }`, `"令和元年5月1日"` to `{ year: 2019, month: 5, day: 1 }`); `{ as: "date" }` returns a `Date`; type `GregorianDate`
+- `fromWareki` also reads months (`"令和元年5月"`), era letters (`"R1.5.1"`, `"H30"`) and, with `{ allowPastEnd: true }`, years after the end of an era (`"平成32年"`)
+- `toWareki` options `format: "date"` (`"令和元年5月1日"`) and `short: true` (`"R1"`, `"R1.5.1"`)
+- `toWarekiYears` lists the era years of a Gregorian year (`2019` to `["平成31", "令和元"]`)
 - `toWareki`, the new name of the conversion. `wareki` and the default export remain as aliases
 - Lean: leap years, days per month and dates that exist (`CalendarDate.isReal`), Mathlib order theory (`Monotone` era lookup), and Plausible property tests run by `lake test`
 - Temporal support: `Temporal.PlainDate`, `PlainDateTime`, `ZonedDateTime` (its own date, non-ISO calendars converted to ISO) and `Temporal.Instant` (local date), plus plain `{ year, month, day }` objects; types `DateLike` and `InstantLike`
@@ -50,6 +53,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (for example, in time zones east of UTC such as JST, `wareki(new Date(2019, 4, 1))` and `wareki("2019/05/01")` used to return "平成31")
 - Replaced `oxfmt.toml`, which oxfmt did not read, with `.oxfmtrc.json`
 - CI now runs on `main`, the default branch
+- `"YYYY-MM"` and `"YYYY"` are the first day of the month or year in every time zone. They used to be read as UTC, so the result could be a day early west of UTC
 - Extended-year date-only strings such as `"+002019-05-01"` are taken literally like `"2019-05-01"` instead of as a local date
 
 ### Removed

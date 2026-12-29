@@ -7,8 +7,8 @@ Reference model of the TypeScript implementation (`src/`).
 * `Era` / `Era.start`: eras and their start dates (`src/eras.ts`)
 * `eraOf`: the era a date belongs to (`partsOf` in `src/wareki.ts`)
 * `render`: the formatted era year (`toWareki` in `src/wareki.ts`, with `unit: false`)
-* `dateOfEra` / `yearOfEra`: the inverse, from an era year to a date or year
-  (`fromWareki` in `src/wareki.ts`)
+* `dateOfEra` / `monthOfEra` / `yearOfEra`: the inverse, from an era year to a date, month or year
+  (`fromWareki` in `src/from-wareki.ts`)
 -/
 
 namespace Wareki
@@ -126,6 +126,12 @@ def gregorianYear (e : Era) (n : Int) : Int :=
 def dateOfEra (e : Era) (n m d : Int) : Option CalendarDate :=
   let date : CalendarDate := ⟨gregorianYear e n, m, d⟩
   if date.isReal = true ∧ eraOf date = some e then some date else none
+
+/-- The Gregorian year of a month of an era year, if its first or last day belongs to the era -/
+def monthOfEra (e : Era) (n m : Int) : Option Int :=
+  let y := gregorianYear e n
+  if (dateOfEra e n m 1).isSome = true ∨ (dateOfEra e n m (daysInMonth y m)).isSome = true
+  then some y else none
 
 /-- The Gregorian year of an era year, if its first or last day belongs to the era -/
 def yearOfEra (e : Era) (n : Int) : Option Int :=

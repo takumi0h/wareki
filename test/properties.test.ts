@@ -11,6 +11,7 @@ import {
   type Era,
   fromWareki,
   toWarekiParts,
+  toWarekiYears,
   toWareki,
 } from "../src/index.ts";
 
@@ -132,6 +133,48 @@ describe("fromWareki is the inverse of wareki", () => {
         expect(fromWareki(`${era.name}${eraYear}年${date.month}月${date.day}日`)).toEqual(
           belongs ? date : undefined,
         );
+      }),
+    );
+  });
+});
+
+describe("round trips of every format", () => {
+  test("dates", () => {
+    fc.assert(
+      fc.property(realDate, fc.boolean(), (date, short) => {
+        fc.pre(key(date) >= MEIJI_START);
+        expect(fromWareki(toWareki(date, { format: "date", short })!)).toEqual(date);
+      }),
+    );
+  });
+
+  test("monthOfEra_eq_some_iff: a month is valid exactly if a day of it is in the era", () => {
+    const month = fc.integer({ min: 1, max: 12 });
+    fc.assert(
+      fc.property(
+        fc.integer({ min: 1868, max: 2100 }),
+        month,
+        fc.constantFrom(...ERAS),
+        (y, m, era) => {
+          const days = Array.from({ length: daysInMonthOracle(y, m) }, (_, i) => i + 1);
+          const belongs = days.some((day) => eraOf({ year: y, month: m, day }) === era);
+          expect(fromWareki(`${era.name}${y - era.start.year + 1}年${m}月`)).toEqual(
+            belongs ? { year: y, month: m } : undefined,
+          );
+        },
+      ),
+    );
+  });
+
+  test("toWarekiYears lists exactly the era years that convert back to the year", () => {
+    fc.assert(
+      fc.property(fc.integer({ min: 1800, max: 2100 }), (year) => {
+        const all = ERAS.map(({ name, start }) => {
+          const n = year - start.year + 1;
+          return `${name}${n === 1 ? "元" : n}`;
+        });
+        const expected = all.filter((text) => fromWareki(text) !== undefined);
+        expect(new Set(toWarekiYears(year))).toEqual(new Set(expected));
       }),
     );
   });

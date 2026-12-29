@@ -1,5 +1,11 @@
 import { describe, expect, test } from "vitest";
-import defaultExport, { ERAS, fromWareki, toWarekiParts, toWareki } from "../src/index.ts";
+import defaultExport, {
+  ERAS,
+  fromWareki,
+  toWarekiParts,
+  toWarekiYears,
+  toWareki,
+} from "../src/index.ts";
 import * as api from "../src/index.ts";
 
 describe("toWareki", () => {
@@ -60,6 +66,26 @@ describe("toWareki", () => {
     expect(toWareki("2018-01-01", { unit: undefined })).toBe("平成30");
   });
 
+  test.each([
+    ["2019-05-01", "令和元年5月1日", "R1", "R1.5.1"],
+    ["2019-04-30", "平成31年4月30日", "H31", "H31.4.30"],
+    ["1989-01-07", "昭和64年1月7日", "S64", "S64.1.7"],
+    ["1926-12-24", "大正15年12月24日", "T15", "T15.12.24"],
+    ["1912-07-29", "明治45年7月29日", "M45", "M45.7.29"],
+    ["1868-01-24", "1868年1月24日", "1868", "1868.1.24"],
+    ["invalid", undefined, undefined, undefined],
+  ])("date and short formats: %s", (input, date, short, shortDate) => {
+    expect(toWareki(input, { format: "date" })).toBe(date);
+    expect(toWareki(input, { format: "date", unit: true })).toBe(date);
+    expect(toWareki(input, { short: true })).toBe(short);
+    expect(toWareki(input, { format: "year", short: true })).toBe(short);
+    expect(toWareki(input, { format: "date", short: true })).toBe(shortDate);
+  });
+
+  test("short format with unit", () => {
+    expect(toWareki("2018-01-01", { short: true, unit: true })).toBe("H30年");
+  });
+
   test("current date when no argument", () => {
     expect(toWareki()).toMatch(/^令和\d+$/);
     expect(toWareki(undefined)).toMatch(/^令和\d+$/);
@@ -79,7 +105,15 @@ describe("toWareki", () => {
 
   test("public runtime API", () => {
     expect(new Set(Object.keys(api))).toEqual(
-      new Set(["ERAS", "default", "fromWareki", "toWareki", "toWarekiParts", "wareki"]),
+      new Set([
+        "ERAS",
+        "default",
+        "fromWareki",
+        "toWareki",
+        "toWarekiParts",
+        "toWarekiYears",
+        "wareki",
+      ]),
     );
   });
 });
@@ -159,7 +193,17 @@ describe("fromWareki", () => {
     "令和",
     "令和年",
     "慶応3年",
-    "令和元年5月",
+    "令和元年5",
+    "令和元年5月1日1",
+    "A1",
+    "r1.5.1",
+    "R",
+    "R1.",
+    "R1.5/1",
+    "R1.5.1.1",
+    "R1.005",
+    "R1.5.001",
+    "R1,5,1",
     "令和元年5月1",
     "令和元5月1日",
     "令和元年元月1日",
@@ -181,5 +225,76 @@ describe("fromWareki", () => {
 
   test.each(["平成30年", "平成31年5月1日", "invalid"])("as: date has no result for %s", (text) => {
     expect(fromWareki(text, { as: "date" })).toBeUndefined();
+  });
+});
+
+describe("fromWareki: months, letters and past the end", () => {
+  test.each([
+    ["令和元年5月", { year: 2019, month: 5 }],
+    ["平成31年4月", { year: 2019, month: 4 }],
+    ["平成元年1月", { year: 1989, month: 1 }],
+    ["昭和64年1月", { year: 1989, month: 1 }],
+    ["R1.5", { year: 2019, month: 5 }],
+    ["R1", { year: 2019 }],
+    ["R12.5.1", { year: 2030, month: 5, day: 1 }],
+    ["R1.5.1", { year: 2019, month: 5, day: 1 }],
+    ["H30/01/08", { year: 2018, month: 1, day: 8 }],
+    ["S64-1-7", { year: 1989, month: 1, day: 7 }],
+    ["T15年12月24日", { year: 1926, month: 12, day: 24 }],
+    ["M元年", { year: 1868 }],
+    ["Ｈ３０．１．８", { year: 2018, month: 1, day: 8 }],
+    ["令和1.5.1", { year: 2019, month: 5, day: 1 }],
+  ])("%s", (text, expected) => {
+    expect(fromWareki(text)).toStrictEqual(expected);
+  });
+
+  test.each(["令和元年4月", "平成31年5月", "昭和64年2月", "令和2年13月", "R1.0", "S65", "H31.5.1"])(
+    "the era has no such period: %s",
+    (text) => {
+      expect(fromWareki(text)).toBeUndefined();
+    },
+  );
+
+  test.each([
+    ["平成32年", { year: 2020 }],
+    ["平成31年5月", { year: 2019, month: 5 }],
+    ["H32.4.1", { year: 2020, month: 4, day: 1 }],
+    ["平成30年", { year: 2018 }],
+    ["平成元年1月8日", { year: 1989, month: 1, day: 8 }],
+    ["平成0年", undefined],
+    ["平成元年1月7日", undefined],
+    ["令和元年4月", undefined],
+    ["平成33年2月29日", undefined],
+  ])("allowPastEnd: %s", (text, expected) => {
+    expect(fromWareki(text, { allowPastEnd: true })).toStrictEqual(expected);
+  });
+
+  test("allowPastEnd is off by default and combines with as", () => {
+    expect(fromWareki("平成32年", { allowPastEnd: false })).toBeUndefined();
+    expect(fromWareki("平成32年4月1日", { allowPastEnd: true, as: "date" })).toEqual(
+      new Date(2020, 3, 1),
+    );
+    expect(fromWareki("令和元年5月", { as: "date" })).toBeUndefined();
+  });
+});
+
+describe("toWarekiYears", () => {
+  test.each([
+    [1867, []],
+    [1868, ["明治元"]],
+    [1912, ["明治45", "大正元"]],
+    [1926, ["大正15", "昭和元"]],
+    [1989, ["昭和64", "平成元"]],
+    [2018, ["平成30"]],
+    [2019, ["平成31", "令和元"]],
+    [2019.5, []],
+    [Number.NaN, []],
+  ])("%d", (year, expected) => {
+    expect(toWarekiYears(year)).toEqual(expected);
+  });
+
+  test("options", () => {
+    expect(toWarekiYears(2019, { unit: true })).toEqual(["平成31年", "令和元年"]);
+    expect(toWarekiYears(2019, { short: true })).toEqual(["H31", "R1"]);
   });
 });
