@@ -5,12 +5,19 @@ import { ERAS, type Era } from "./eras.ts";
  * Options of {@link toWareki}.
  */
 export interface ToWarekiOptions {
-  /** Append "年" (year) to an era year. Ignored with `format: "date"` */
+  /** Append "年" (year) to the year. Only for `format: "year"`, the default */
   unit?: boolean | undefined;
-  /** `"date"` adds the month and day: `"令和元年5月1日"`. The default is `"year"`: `"令和元"` */
-  format?: "year" | "date" | undefined;
-  /** Write the era as a letter, and dates with dots: `"R1"`, `"R1.5.1"` */
-  short?: boolean | undefined;
+  /**
+   * - `"year"` (default): `"令和元"`
+   * - `"date"`: `"令和元年5月1日"`
+   * - A template, such as `"{e}{y}.{m}.{d}"` for `"R1.5.1"`:
+   *   - `{era}`: `令和`, `{e}`: `R` (both empty before Meiji)
+   *   - `{year}`: `元`, `2`, …, `{y}`: `1`, `2`, …, `{yy}`: `01`, `02`, …
+   *   - `{m}`, `{d}`: `5`, `1`, `{mm}`, `{dd}`: `05`, `01`
+   *
+   *   Other text, including unknown names in braces, is kept as it is.
+   */
+  format?: "year" | "date" | `${string}{${string}` | undefined;
 }
 
 /**
@@ -60,31 +67,47 @@ export function partsOf(date: CalendarDate): WarekiParts | undefined {
  * toWareki("2018-01-01")      // "平成30"
  * toWareki("1868-01-24")      // "1868"
  * toWareki("2019-02-29")      // undefined
- * toWareki("2018-01-01", { unit: true })                   // "平成30年"
- * toWareki("2019-05-01", { format: "date" })               // "令和元年5月1日"
- * toWareki("2019-05-01", { format: "date", short: true })  // "R1.5.1"
+ * toWareki("2018-01-01", { unit: true })               // "平成30年"
+ * toWareki("2019-05-01", { format: "date" })           // "令和元年5月1日"
+ * toWareki("2019-05-01", { format: "{e}{y}.{m}.{d}" })  // "R1.5.1"
  * ```
  */
 export function toWareki(value?: DateInput, opts: ToWarekiOptions = {}): string | undefined {
   const date = toCalendarDate(value);
-  if (date === undefined) {
-    return undefined;
+  return date && render(date, templateOf(opts));
+}
+
+function templateOf({ format = "year", unit }: ToWarekiOptions): string {
+  if (format === "year") {
+    return unit === true ? "{era}{year}年" : "{era}{year}";
   }
+  return format === "date" ? "{era}{year}年{m}月{d}日" : format;
+}
+
+function render(date: CalendarDate, template: string): string {
   const parts = partsOf(date);
-  const year = parts ? eraYearLabel(parts, opts) : `${date.year}`;
-  if (opts.format === "date") {
-    return opts.short === true
-      ? `${year}.${date.month}.${date.day}`
-      : `${year}年${date.month}月${date.day}日`;
-  }
-  return withUnit(year, opts);
+  const year = `${parts?.year ?? date.year}`;
+  const month = `${date.month}`;
+  const day = `${date.day}`;
+  const values = new Map([
+    ["{era}", parts?.era.name ?? ""],
+    ["{e}", parts ? eraLetter(parts.era) : ""],
+    ["{year}", parts?.year === 1 ? "元" : year],
+    ["{y}", year],
+    ["{yy}", year.padStart(2, "0")],
+    ["{m}", month],
+    ["{mm}", month.padStart(2, "0")],
+    ["{d}", day],
+    ["{dd}", day.padStart(2, "0")],
+  ]);
+  return template.replace(/\{\w+\}/g, (name) => values.get(name) ?? name);
 }
 
 /**
  * Lists the era years of a Gregorian year, oldest first: two in a year in which the era changed.
  *
  * @param year - The Gregorian year
- * @param opts - The form of the results, as for {@link toWareki}
+ * @param opts - With `unit: true`, appends "年" (year)
  * @returns The era years. Empty before Meiji and for a number that is not a year
  *
  * @example
@@ -93,24 +116,13 @@ export function toWareki(value?: DateInput, opts: ToWarekiOptions = {}): string 
  * toWarekiYears(2019)  // ["平成31", "令和元"]
  * ```
  */
-export function toWarekiYears(
-  year: number,
-  opts: Pick<ToWarekiOptions, "unit" | "short"> = {},
-): string[] {
+export function toWarekiYears(year: number, opts: Pick<ToWarekiOptions, "unit"> = {}): string[] {
   // No era began and ended within one year, so the first and last day have every era of the year
-  const [first, last] = [realDate(year, 1, 1), realDate(year, 12, 31)].map(
-    (date) => date && partsOf(date),
+  const eraYears = [realDate(year, 1, 1), realDate(year, 12, 31)].flatMap((date) =>
+    date && partsOf(date) ? [render(date, templateOf(opts))] : [],
   );
-  return [first?.era === last?.era ? undefined : first, last]
-    .filter((parts) => parts !== undefined)
-    .map((parts) => withUnit(eraYearLabel(parts, opts), opts));
+  return [...new Set(eraYears)];
 }
 
 /** The letter that stands for an era, such as `R` for Reiwa */
 export const eraLetter = ({ code }: Era): string => code.charAt(0).toUpperCase();
-
-const eraYearLabel = ({ era, year }: WarekiParts, { short }: ToWarekiOptions): string =>
-  short === true ? `${eraLetter(era)}${year}` : `${era.name}${year === 1 ? "元" : year}`;
-
-const withUnit = (year: string, { unit }: ToWarekiOptions): string =>
-  unit === true ? `${year}年` : year;

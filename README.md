@@ -32,16 +32,24 @@ toWareki("invalid");
 
 Called without arguments, it converts the current date. `wareki` and the default export are aliases of `toWareki`.
 
-The other options change the form of the result:
+`format` adds the month and day, or takes a template:
 
 ```js
 toWareki("2019-05-01", { format: "date" });
 // -> "令和元年5月1日"
-toWareki("2019-05-01", { short: true });
-// -> "R1"
-toWareki("2019-05-01", { format: "date", short: true });
+toWareki("2019-05-01", { format: "{e}{y}.{m}.{d}" });
 // -> "R1.5.1"
+toWareki("2019-05-01", { format: "{era}{yy}年{mm}月{dd}日" });
+// -> "令和01年05月01日"
 ```
+
+| In a template  | Result                                |
+| -------------- | ------------------------------------- |
+| `{era}`, `{e}` | `令和`, `R` (both empty before Meiji) |
+| `{year}`       | Era year, with `元` for the first     |
+| `{y}`, `{yy}`  | Era year as a number: `1`, `01`       |
+| `{m}`, `{mm}`  | Month: `5`, `05`                      |
+| `{d}`, `{dd}`  | Day: `1`, `01`                        |
 
 `toWarekiYears` lists the era years of a Gregorian year, two in a year in which the era changed:
 
@@ -89,13 +97,6 @@ fromWareki("昭和65年");
 // -> undefined (Showa ended in its 64th year)
 fromWareki("平成31年5月1日");
 // -> undefined (Reiwa had started)
-```
-
-Documents written before an era change can contain years that never came. `allowPastEnd` accepts them:
-
-```js
-fromWareki("平成32年", { allowPastEnd: true });
-// -> { year: 2020 }
 ```
 
 With `{ as: "date" }` it returns a `Date` at midnight in the runtime's local time, or `undefined` if there is

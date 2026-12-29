@@ -1,5 +1,5 @@
-import { type CalendarDate, daysInMonth, realDate, toKey } from "./calendar.ts";
-import { type Era, ERAS } from "./eras.ts";
+import { type CalendarDate, daysInMonth, realDate } from "./calendar.ts";
+import { ERAS } from "./eras.ts";
 import { eraLetter, partsOf } from "./wareki.ts";
 
 /**
@@ -11,15 +11,6 @@ export type GregorianDate =
   | CalendarDate
   | { readonly year: number; readonly month: number; readonly day?: undefined }
   | { readonly year: number; readonly month?: undefined; readonly day?: undefined };
-
-/** Options of {@link fromWareki}, except for `as` */
-interface ParseOptions {
-  /**
-   * Also accept years and days after the end of the era, such as `平成32年` (2020) in documents
-   * written before the era changed. Days before the start of the era are still invalid.
-   */
-  allowPastEnd?: boolean | undefined;
-}
 
 /**
  * Era name or letter and era year, optionally with a month and day: `令和元`, `平成30年1月`,
@@ -39,8 +30,7 @@ const WAREKI =
  *
  * @param text - The era year (`"平成30年"`), month (`"平成30年1月"`) or date (`"平成30年1月8日"`)
  * @param opts - With `as: "date"`, returns a `Date` at midnight in the runtime's local time, or
- *   `undefined` if the text has no day. With `allowPastEnd: true`, accepts years and days after the
- *   end of the era
+ *   `undefined` if the text has no day
  * @returns The Gregorian year, month or date. `undefined` if the text has another form, or if the
  *   era has no such year, month or day (`"昭和65年"`, `"平成31年5月1日"`)
  *
@@ -50,20 +40,16 @@ const WAREKI =
  * fromWareki("令和元年5月1日")  // { year: 2019, month: 5, day: 1 }
  * fromWareki("R1.5.1")         // { year: 2019, month: 5, day: 1 }
  * fromWareki("平成31年5月1日")  // undefined (Reiwa had started)
- * fromWareki("平成32年", { allowPastEnd: true })  // { year: 2020 }
  * fromWareki("令和元年5月1日", { as: "date" })     // new Date(2019, 4, 1)
  * ```
  */
-export function fromWareki(text: string, opts: ParseOptions & { as: "date" }): Date | undefined;
+export function fromWareki(text: string, opts: { as: "date" }): Date | undefined;
+export function fromWareki(text: string, opts?: { as?: undefined }): GregorianDate | undefined;
 export function fromWareki(
   text: string,
-  opts?: ParseOptions & { as?: undefined },
-): GregorianDate | undefined;
-export function fromWareki(
-  text: string,
-  opts: ParseOptions & { as?: "date" | undefined } = {},
+  opts: { as?: "date" | undefined } = {},
 ): GregorianDate | Date | undefined {
-  const result = parseWareki(text, opts.allowPastEnd === true);
+  const result = parseWareki(text);
   if (opts.as !== "date") {
     return result;
   }
@@ -72,7 +58,7 @@ export function fromWareki(
     : new Date(result.year, result.month - 1, result.day);
 }
 
-function parseWareki(text: string, allowPastEnd: boolean): GregorianDate | undefined {
+function parseWareki(text: string): GregorianDate | undefined {
   const match = WAREKI.exec(text.normalize("NFKC"));
   if (match === null) {
     return undefined;
@@ -91,7 +77,7 @@ function parseWareki(text: string, allowPastEnd: boolean): GregorianDate | undef
   const lastMonth = month ?? 12;
   const first = realDate(year, month ?? 1, day ?? 1);
   const last = realDate(year, lastMonth, day ?? daysInMonth(year, lastMonth));
-  if (![first, last].some((date) => date !== undefined && isInEra(era, date, allowPastEnd))) {
+  if (![first, last].some((date) => date !== undefined && partsOf(date)?.era === era)) {
     return undefined;
   }
   if (month === undefined) {
@@ -102,6 +88,3 @@ function parseWareki(text: string, allowPastEnd: boolean): GregorianDate | undef
 
 const toNumber = (digits: string | undefined): number | undefined =>
   digits === undefined ? undefined : Number(digits);
-
-const isInEra = (era: Era, date: CalendarDate, allowPastEnd: boolean): boolean =>
-  allowPastEnd ? toKey(era.start) <= toKey(date) : partsOf(date)?.era === era;

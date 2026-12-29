@@ -37,6 +37,9 @@ describe("public types", () => {
     expectTypeOf<null>().not.toExtend<DateInput>();
     expectTypeOf<boolean>().not.toExtend<DateInput>();
     expectTypeOf<{ year: number }>().not.toExtend<DateInput>();
+    expectTypeOf(toWareki).toBeCallableWith("2019-05-01", { format: "{e}{y}.{m}.{d}" });
+    // @ts-expect-error neither a known format nor a template
+    toWareki("2019-05-01", { format: "dat" });
     // @ts-expect-error unknown option
     toWareki("2019-05-01", { suffix: true });
   });
@@ -52,9 +55,6 @@ describe("public types", () => {
     expectTypeOf(fromWareki("平成30年")).toEqualTypeOf<GregorianDate | undefined>();
     expectTypeOf(fromWareki("平成30年", {})).toEqualTypeOf<GregorianDate | undefined>();
     expectTypeOf(fromWareki("平成30年", { as: "date" })).toEqualTypeOf<Date | undefined>();
-    expectTypeOf(fromWareki("平成32年4月1日", { as: "date", allowPastEnd: true })).toEqualTypeOf<
-      Date | undefined
-    >();
     // @ts-expect-error unknown output
     fromWareki("平成30年", { as: "temporal" });
     const date = fromWareki("令和元年5月1日");
@@ -65,7 +65,7 @@ describe("public types", () => {
 
   test("toWarekiYears", () => {
     expectTypeOf(toWarekiYears).returns.toEqualTypeOf<string[]>();
-    expectTypeOf(toWarekiYears).toBeCallableWith(2019, { unit: true, short: true });
+    expectTypeOf(toWarekiYears).toBeCallableWith(2019, { unit: true });
   });
 
   test("results are read-only", () => {
