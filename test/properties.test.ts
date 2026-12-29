@@ -5,7 +5,14 @@
 import * as fc from "fast-check";
 import { describe, expect, test } from "vitest";
 import { toCalendarDate, toKey as key } from "../src/calendar.ts";
-import { type CalendarDate, ERAS, type Era, toWarekiParts, wareki } from "../src/index.ts";
+import {
+  type CalendarDate,
+  ERAS,
+  type Era,
+  fromWareki,
+  toWarekiParts,
+  wareki,
+} from "../src/index.ts";
 
 const MEIJI_START = key(ERAS.at(-1)!.start);
 
@@ -102,6 +109,29 @@ describe("properties proved in Lean", () => {
           ? `${parts.era.name}${parts.year === 1 ? "元" : parts.year}`
           : String(date.year);
         expect(wareki(date)).toBe(exists(date) ? rendered : undefined);
+      }),
+    );
+  });
+});
+
+describe("fromWareki is the inverse of wareki", () => {
+  test("yearOfEra_eq_some_iff: era years convert back to the year", () => {
+    fc.assert(
+      fc.property(realDate, fc.boolean(), (date, unit) => {
+        fc.pre(key(date) >= MEIJI_START);
+        expect(fromWareki(wareki(date, { unit })!)).toEqual({ year: date.year });
+      }),
+    );
+  });
+
+  test("dateOfEra_eq_some_iff: exactly the dates of the era convert back", () => {
+    fc.assert(
+      fc.property(anyDate, fc.constantFrom(...ERAS), (date, era) => {
+        const eraYear = date.year - era.start.year + 1;
+        const belongs = exists(date) && eraOf(date) === era;
+        expect(fromWareki(`${era.name}${eraYear}年${date.month}月${date.day}日`)).toEqual(
+          belongs ? date : undefined,
+        );
       }),
     );
   });

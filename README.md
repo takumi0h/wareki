@@ -1,6 +1,6 @@
 # wareki
 
-Converts Gregorian dates to Japanese era years (wareki): Meiji, Taisho, Showa, Heisei and Reiwa.
+Converts between Gregorian dates and Japanese era years (wareki): Meiji, Taisho, Showa, Heisei and Reiwa.
 
 ## Installation
 
@@ -48,6 +48,26 @@ wareki(Temporal.Instant.from("2019-04-30T15:00:00Z").toZonedDateTimeISO("Asia/To
 // -> "令和元"
 ```
 
+### From wareki to the Gregorian calendar
+
+`fromWareki` converts an era year, or a date in the era calendar, back.
+
+```js
+import { fromWareki } from "wareki";
+
+fromWareki("平成30年"); // also "平成30", "平成３０年" and "㍻30年"
+// -> { year: 2018 }
+fromWareki("令和元年5月1日");
+// -> { year: 2019, month: 5, day: 1 }
+fromWareki("昭和65年");
+// -> undefined (Showa ended in its 64th year)
+fromWareki("平成31年5月1日");
+// -> undefined (Reiwa had started)
+```
+
+Months and days are always Gregorian. Japan used a lunisolar calendar until the end of 1872 (Meiji 5),
+so dates in documents from before then need a separate conversion.
+
 ### Other APIs
 
 ```ts
@@ -67,16 +87,17 @@ ERAS.map((era) => era.name);
 
 [`lean/`](./lean) contains a Lean 4 model of the conversion and proofs of its properties.
 
-| Theorem                                 | Statement                                                                                        |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `key_le_iff_lexLe`                      | Comparing keys `year * 10000 + month * 100 + day` is the same as comparing dates chronologically |
-| `eraOfKey_eq_some_iff`                  | Era lookup returns an era exactly when `start ≤ date < next era's start` (correctness)           |
-| `eraOfKey_eq_none_iff`                  | There is no era only for dates before the start of Meiji                                         |
-| `inRange_unique` / `exists_inRange`     | Era spans do not overlap and cover every day from Meiji on                                       |
-| `eraOf_eq_some_iff`                     | The result is the newest era that started on or before the date                                  |
-| `eraOf_mono`                            | Eras never go backwards as dates advance                                                         |
-| `one_le_eraYear` / `eraYear_eq_one_iff` | The era year is at least 1, and is 1 ("元") only in the year the era started                     |
-| `render_first_year` and others          | Properties of the formatted output ("元" for the first year, Gregorian year before Meiji)        |
+| Theorem                                           | Statement                                                                                        |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `key_le_iff_lexLe`                                | Comparing keys `year * 10000 + month * 100 + day` is the same as comparing dates chronologically |
+| `eraOfKey_eq_some_iff`                            | Era lookup returns an era exactly when `start ≤ date < next era's start` (correctness)           |
+| `eraOfKey_eq_none_iff`                            | There is no era only for dates before the start of Meiji                                         |
+| `inRange_unique` / `exists_inRange`               | Era spans do not overlap and cover every day from Meiji on                                       |
+| `eraOf_eq_some_iff`                               | The result is the newest era that started on or before the date                                  |
+| `eraOf_mono`                                      | Eras never go backwards as dates advance                                                         |
+| `one_le_eraYear` / `eraYear_eq_one_iff`           | The era year is at least 1, and is 1 ("元") only in the year the era started                     |
+| `render_first_year` and others                    | Properties of the formatted output ("元" for the first year, Gregorian year before Meiji)        |
+| `dateOfEra_eq_some_iff` / `yearOfEra_eq_some_iff` | Converting back returns exactly the dates and years that have that era and era year              |
 
 `lean/WarekiTest` adds property-based checks with [Plausible](https://github.com/leanprover-community/plausible), run by `lake test`,
 including a conjecture it refutes (no era lasts more than 64 years; Reiwa 65 is 2083).

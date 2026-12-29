@@ -5,6 +5,8 @@ import {
   type Era,
   type EraCode,
   ERAS,
+  fromWareki,
+  type GregorianDate,
   toWarekiParts,
   type WarekiParts,
   wareki,
@@ -43,6 +45,15 @@ describe("public types", () => {
     expectTypeOf<Era["code"]>().toEqualTypeOf<EraCode>();
     expectTypeOf<EraCode>().toEqualTypeOf<"meiji" | "taisho" | "showa" | "heisei" | "reiwa">();
     expectTypeOf(toWarekiParts).returns.toEqualTypeOf<WarekiParts | undefined>();
+  });
+
+  test("fromWareki", () => {
+    expectTypeOf(fromWareki).parameters.toEqualTypeOf<[string]>();
+    expectTypeOf(fromWareki).returns.toEqualTypeOf<GregorianDate | undefined>();
+    const date = fromWareki("令和元年5月1日");
+    if (date?.month !== undefined) {
+      expectTypeOf(date).toEqualTypeOf<CalendarDate>();
+    }
   });
 
   test("results are read-only", () => {

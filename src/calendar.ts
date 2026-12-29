@@ -99,7 +99,7 @@ const isIntegerIn = (n: number, min: number, max: number): boolean =>
   Number.isInteger(n) && n >= min && n <= max;
 
 /** The date if it exists (`CalendarDate.isReal` in Lean), otherwise `undefined` */
-function realDate(year: number, month: number, day: number): CalendarDate | undefined {
+export function realDate(year: number, month: number, day: number): CalendarDate | undefined {
   return Number.isSafeInteger(year) &&
     isIntegerIn(month, 1, 12) &&
     isIntegerIn(day, 1, daysInMonth(year, month))

@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `fromWareki` converts era years and dates back to the Gregorian calendar (`"平成30年"` to `{ year: 2018 }`, `"令和元年5月1日"` to `{ year: 2019, month: 5, day: 1 }`); type `GregorianDate`
 - Lean: leap years, days per month and dates that exist (`CalendarDate.isReal`), Mathlib order theory (`Monotone` era lookup), and Plausible property tests run by `lake test`
 - Temporal support: `Temporal.PlainDate`, `PlainDateTime`, `ZonedDateTime` (its own date, non-ISO calendars converted to ISO) and `Temporal.Instant` (local date), plus plain `{ year, month, day }` objects; types `DateLike` and `InstantLike`
 - Property-based tests with fast-check, including agreement with ICU's Japanese calendar

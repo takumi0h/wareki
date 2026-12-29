@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import defaultExport, { ERAS, toWarekiParts, wareki } from "../src/index.ts";
+import defaultExport, { ERAS, fromWareki, toWarekiParts, wareki } from "../src/index.ts";
 import * as api from "../src/index.ts";
 
 describe("wareki", () => {
@@ -78,7 +78,7 @@ describe("wareki", () => {
 
   test("public runtime API", () => {
     expect(new Set(Object.keys(api))).toEqual(
-      new Set(["ERAS", "default", "toWarekiParts", "wareki"]),
+      new Set(["ERAS", "default", "fromWareki", "toWarekiParts", "wareki"]),
     );
   });
 });
@@ -105,4 +105,70 @@ test("toWarekiParts", () => {
   expect(toWarekiParts("2018-01-01")).toMatchObject({ era: { name: "平成" }, year: 30 });
   expect(toWarekiParts("1868-01-24")).toBeUndefined();
   expect(toWarekiParts("invalid")).toBeUndefined();
+});
+
+describe("fromWareki", () => {
+  test.each([
+    ["令和元", 2019],
+    ["令和元年", 2019],
+    ["令和1年", 2019],
+    ["平成30", 2018],
+    ["平成31年", 2019],
+    ["昭和64年", 1989],
+    ["大正15年", 1926],
+    ["明治元年", 1868],
+    ["平成３０年", 2018],
+    ["㍻30年", 2018],
+  ])("year: %s -> %i", (text, year) => {
+    expect(fromWareki(text)).toEqual({ year });
+  });
+
+  test.each([
+    ["令和元年5月1日", { year: 2019, month: 5, day: 1 }],
+    ["平成31年4月30日", { year: 2019, month: 4, day: 30 }],
+    ["昭和64年1月7日", { year: 1989, month: 1, day: 7 }],
+    ["平成元年01月08日", { year: 1989, month: 1, day: 8 }],
+    ["昭和元年12月25日", { year: 1926, month: 12, day: 25 }],
+    ["令和２年２月２９日", { year: 2020, month: 2, day: 29 }],
+  ])("date: %s", (text, date) => {
+    expect(fromWareki(text)).toEqual(date);
+  });
+
+  test.each(["平成0年", "平成32年", "昭和65年", "大正16年", "明治46年", `令和${"9".repeat(20)}年`])(
+    "the era has no such year: %s",
+    (text) => {
+      expect(fromWareki(text)).toBeUndefined();
+    },
+  );
+
+  test.each([
+    "令和元年4月30日",
+    "平成31年5月1日",
+    "明治元年1月24日",
+    "平成31年2月29日",
+    "令和2年13月1日",
+  ])("the era has no such day: %s", (text) => {
+    expect(fromWareki(text)).toBeUndefined();
+  });
+
+  test.each([
+    "",
+    "2019",
+    "1868",
+    "令和",
+    "令和年",
+    "慶応3年",
+    "令和元年5月",
+    "令和元年5月1",
+    "令和元5月1日",
+    "令和元年元月1日",
+    "令和元年005月1日",
+    "令和元年5月001日",
+    "令和-1年",
+    "令和1.5年",
+    "x令和元年",
+    "令和元年x",
+  ])("not an era year or date: %j", (text) => {
+    expect(fromWareki(text)).toBeUndefined();
+  });
 });

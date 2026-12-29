@@ -1,4 +1,4 @@
-import { type CalendarDate, type DateInput, toCalendarDate, toKey } from "./calendar.ts";
+import { type CalendarDate, type DateInput, realDate, toCalendarDate, toKey } from "./calendar.ts";
 import { ERAS, type Era } from "./eras.ts";
 
 /**
@@ -67,4 +67,57 @@ export function wareki(value?: DateInput, opts: Options = {}): string | undefine
   const parts = partsOf(date);
   const year = parts ? `${parts.era.name}${parts.year === 1 ? "元" : parts.year}` : `${date.year}`;
   return opts.unit === true ? `${year}年` : year;
+}
+
+/**
+ * Result of {@link fromWareki}: a calendar date, or only a year if the text has no month and day.
+ *
+ * Checking `month !== undefined` narrows it to a {@link CalendarDate}.
+ */
+export type GregorianDate =
+  | CalendarDate
+  | { readonly year: number; readonly month?: undefined; readonly day?: undefined };
+
+/** Era name, era year and optionally month and day, such as `令和元`, `平成30年` or `平成30年1月8日` */
+const WAREKI = /^(..)(元|\d+)(?:年(?:(\d{1,2})月(\d{1,2})日)?)?$/;
+
+/**
+ * Converts a Japanese era year or date to the Gregorian calendar: the inverse of {@link wareki}.
+ *
+ * Full-width digits and the single-character era names (`㍻`) are accepted. Months and days are
+ * always Gregorian, also before 1873, when Japan still used a lunisolar calendar.
+ *
+ * @param text - The era year (`"平成30"`, `"平成30年"`) or date (`"平成30年1月8日"`)
+ * @returns The Gregorian year or date. `undefined` if the text has another form, or if the era has
+ *   no such year or day (`"昭和65年"`, `"平成31年5月1日"`)
+ *
+ * @example
+ * ```ts
+ * fromWareki("平成30年")       // { year: 2018 }
+ * fromWareki("令和元年5月1日")  // { year: 2019, month: 5, day: 1 }
+ * fromWareki("平成31年5月1日")  // undefined (Reiwa had started)
+ * ```
+ */
+export function fromWareki(text: string): GregorianDate | undefined {
+  const match = WAREKI.exec(text.normalize("NFKC"));
+  if (match === null) {
+    return undefined;
+  }
+  const [, name, eraYear, month, day] = match;
+  const era = ERAS.find((candidate) => candidate.name === name);
+  if (era === undefined) {
+    return undefined;
+  }
+  const year = era.start.year + (eraYear === "元" ? 1 : Number(eraYear)) - 1;
+  if (month !== undefined) {
+    return dateInEra(era, year, Number(month), Number(day));
+  }
+  // An era that has any day of a year has its first or last day (`yearOfEra_eq_some_iff` in Lean)
+  return (dateInEra(era, year, 1, 1) ?? dateInEra(era, year, 12, 31)) && { year };
+}
+
+/** The date if it exists and belongs to the era (`dateOfEra` in Lean) */
+function dateInEra(era: Era, year: number, month: number, day: number): CalendarDate | undefined {
+  const date = realDate(year, month, day);
+  return date && partsOf(date)?.era === era ? date : undefined;
 }
