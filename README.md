@@ -32,14 +32,45 @@ toWareki("invalid");
 
 Called without arguments, it converts the current date. `wareki` and the default export are aliases of `toWareki`.
 
+`format` adds the month and day, or takes a pattern of [Unicode date fields](https://unicode.org/reports/tr35/tr35-dates.html#Date_Field_Symbol_Table), as in date-fns and Luxon:
+
+```js
+toWareki("2019-05-01", { format: "date" });
+// -> "令和元年5月1日"
+toWareki("2019-05-01", { format: "GGGGGy.M.d" });
+// -> "R1.5.1"
+toWareki("2019-05-01", { format: "Gyy年MM月dd日" });
+// -> "令和01年05月01日"
+```
+
+| Field          | Result                                                                          |
+| -------------- | ------------------------------------------------------------------------------- |
+| `G`, `GGGGG`   | `令和`, `R` (both empty before Meiji)                                           |
+| `y`, `yy`      | Era year: `1`, `01`                                                             |
+| `yo`           | Era year with `年`: `元年`, `2年` (not in Unicode; from date-fns and Moment.js) |
+| `M`, `MM`      | Month: `5`, `05`                                                                |
+| `d`, `dd`      | Day: `1`, `01`                                                                  |
+| `'text'`, `''` | The text as it is, a single quote                                               |
+
+`toWarekiYears` lists the era years of a Gregorian year, two in a year in which the era changed:
+
+```js
+import { toWarekiYears } from "wareki";
+
+toWarekiYears(2019);
+// -> ["平成31", "令和元"]
+```
+
 ### How dates are interpreted
 
 - `"YYYY-MM-DD"` strings are taken as the literal calendar date, independent of the runtime time zone.
   Only dates that exist are accepted: `toWareki("2019-02-29")` is `undefined`.
+  `"YYYY-MM"` and `"YYYY"` are the first day of the month or year.
 - `Temporal.PlainDate`, `Temporal.PlainDateTime` and `Temporal.ZonedDateTime` use their own date
   (a `ZonedDateTime` in its own time zone). Non-ISO calendars are converted to ISO.
   Plain `{ year, month, day }` objects work the same way.
 - `Date` objects, timestamps, `Temporal.Instant` and other strings use the date in the runtime's local time.
+- A number is a timestamp, not a year: `toWareki(2019)` is a moment around 1970-01-01. Use `toWarekiYears(2019)` for a year.
 
 ```js
 toWareki(Temporal.PlainDate.from("2019-05-01"));
@@ -50,7 +81,7 @@ toWareki(Temporal.Instant.from("2019-04-30T15:00:00Z").toZonedDateTimeISO("Asia/
 
 ### From wareki to the Gregorian calendar
 
-`fromWareki` converts an era year, or a date in the era calendar, back.
+`fromWareki` converts an era year, month or date back.
 
 ```js
 import { fromWareki } from "wareki";
@@ -59,6 +90,10 @@ fromWareki("平成30年"); // also "平成30", "平成３０年" and "㍻30年"
 // -> { year: 2018 }
 fromWareki("令和元年5月1日");
 // -> { year: 2019, month: 5, day: 1 }
+fromWareki("令和元年5月");
+// -> { year: 2019, month: 5 }
+fromWareki("R1.5.1"); // also "R1/5/1" and "R1-5-1"
+// -> { year: 2019, month: 5, day: 1 }
 fromWareki("昭和65年");
 // -> undefined (Showa ended in its 64th year)
 fromWareki("平成31年5月1日");
@@ -66,7 +101,7 @@ fromWareki("平成31年5月1日");
 ```
 
 With `{ as: "date" }` it returns a `Date` at midnight in the runtime's local time, or `undefined` if there is
-no month and day. For Temporal, pass the plain date to `Temporal.PlainDate.from`:
+no day. For Temporal, pass the plain date to `Temporal.PlainDate.from`:
 
 ```js
 fromWareki("令和元年5月1日", { as: "date" });
@@ -97,17 +132,17 @@ ERAS.map((era) => era.name);
 
 [`lean/`](./lean) contains a Lean 4 model of the conversion and proofs of its properties.
 
-| Theorem                                           | Statement                                                                                        |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `key_le_iff_lexLe`                                | Comparing keys `year * 10000 + month * 100 + day` is the same as comparing dates chronologically |
-| `eraOfKey_eq_some_iff`                            | Era lookup returns an era exactly when `start ≤ date < next era's start` (correctness)           |
-| `eraOfKey_eq_none_iff`                            | There is no era only for dates before the start of Meiji                                         |
-| `inRange_unique` / `exists_inRange`               | Era spans do not overlap and cover every day from Meiji on                                       |
-| `eraOf_eq_some_iff`                               | The result is the newest era that started on or before the date                                  |
-| `eraOf_mono`                                      | Eras never go backwards as dates advance                                                         |
-| `one_le_eraYear` / `eraYear_eq_one_iff`           | The era year is at least 1, and is 1 ("元") only in the year the era started                     |
-| `render_first_year` and others                    | Properties of the formatted output ("元" for the first year, Gregorian year before Meiji)        |
-| `dateOfEra_eq_some_iff` / `yearOfEra_eq_some_iff` | Converting back returns exactly the dates and years that have that era and era year              |
+| Theorem                                                                      | Statement                                                                                        |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `key_le_iff_lexLe`                                                           | Comparing keys `year * 10000 + month * 100 + day` is the same as comparing dates chronologically |
+| `eraOfKey_eq_some_iff`                                                       | Era lookup returns an era exactly when `start ≤ date < next era's start` (correctness)           |
+| `eraOfKey_eq_none_iff`                                                       | There is no era only for dates before the start of Meiji                                         |
+| `inRange_unique` / `exists_inRange`                                          | Era spans do not overlap and cover every day from Meiji on                                       |
+| `eraOf_eq_some_iff`                                                          | The result is the newest era that started on or before the date                                  |
+| `eraOf_mono`                                                                 | Eras never go backwards as dates advance                                                         |
+| `one_le_eraYear` / `eraYear_eq_one_iff`                                      | The era year is at least 1, and is 1 ("元") only in the year the era started                     |
+| `render_first_year` and others                                               | Properties of the formatted output ("元" for the first year, Gregorian year before Meiji)        |
+| `dateOfEra_eq_some_iff` / `monthOfEra_eq_some_iff` / `yearOfEra_eq_some_iff` | Converting back returns exactly the dates, months and years that have that era and era year      |
 
 `lean/WarekiTest` adds property-based checks with [Plausible](https://github.com/leanprover-community/plausible), run by `lake test`,
 including a conjecture it refutes (no era lasts more than 64 years; Reiwa 65 is 2083).

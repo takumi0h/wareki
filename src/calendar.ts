@@ -44,14 +44,14 @@ export type DateInput = string | number | Date | DateLike | InstantLike | undefi
 export const toKey = ({ year, month, day }: CalendarDate): number =>
   year * 10000 + month * 100 + day;
 
-/** Date-only ISO 8601 strings, including extended years such as `+002019-05-01` */
-const ISO_DATE_ONLY = /^([+-]\d{6}|\d{4})-(\d{2})-(\d{2})$/;
+/** ISO 8601 dates, months and years, including extended years such as `+002019-05-01` */
+const ISO_DATE_ONLY = /^([+-]\d{6}|\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$/;
 
 /**
  * Converts the input to a calendar date. Returns `undefined` for an invalid date.
  *
  * - `"YYYY-MM-DD"` is taken as the literal date (independent of the runtime time zone). A day that
- *   does not exist, such as `"2019-02-29"`, is invalid.
+ *   does not exist, such as `"2019-02-29"`, is invalid. `"YYYY-MM"` and `"YYYY"` are the first day.
  * - Temporal objects and other {@link DateLike} objects use their own (ISO) date
  * - Anything else (`Date`, timestamps, instants, other strings) uses the date in the runtime's
  *   local time
@@ -65,7 +65,9 @@ export function toCalendarDate(value: DateInput = Date.now()): CalendarDate | un
   }
   // A number never matches
   const iso = ISO_DATE_ONLY.exec(String(value));
-  return iso ? realDate(Number(iso[1]), Number(iso[2]), Number(iso[3])) : fromDate(new Date(value));
+  return iso
+    ? realDate(Number(iso[1]), Number(iso[2] ?? 1), Number(iso[3] ?? 1))
+    : fromDate(new Date(value));
 }
 
 function fromDate(date: Date): CalendarDate | undefined {
@@ -88,7 +90,7 @@ const isLeapYear = (year: number): boolean =>
   (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
 
 /** `daysInMonth` in Lean */
-function daysInMonth(year: number, month: number): number {
+export function daysInMonth(year: number, month: number): number {
   if (month === 2) {
     return isLeapYear(year) ? 29 : 28;
   }
