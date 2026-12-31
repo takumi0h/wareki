@@ -1,17 +1,31 @@
 {
   "name": "wareki",
   "version": "2.0.0",
-  "description": "Japanese era (wareki) converter",
+  "description": "Convert between Gregorian dates and Japanese era years (wareki, 和暦): Reiwa, Heisei, Showa, Taisho and Meiji. Supports Date and Temporal, with no dependencies",
   "keywords": [
+    "calendar",
+    "converter",
     "date",
     "era",
+    "gengo",
+    "gregorian",
     "heisei",
+    "japan",
     "japanese",
+    "japanese-calendar",
+    "japanese-era",
     "meiji",
+    "nengo",
     "reiwa",
     "showa",
     "taisho",
-    "wareki"
+    "temporal",
+    "typescript",
+    "wareki",
+    "令和",
+    "元号",
+    "和暦",
+    "西暦"
   ],
   "homepage": "https://github.com/takumi0h/wareki#readme",
   "bugs": {
