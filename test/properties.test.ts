@@ -141,14 +141,10 @@ describe("fromWareki is the inverse of wareki", () => {
 describe("round trips of every format", () => {
   test("dates", () => {
     fc.assert(
-      fc.property(
-        realDate,
-        fc.constantFrom("date", "{e}{y}.{m}.{d}", "{era}{yy}/{mm}/{dd}"),
-        (date, format) => {
-          fc.pre(key(date) >= MEIJI_START);
-          expect(fromWareki(toWareki(date, { format })!)).toEqual(date);
-        },
-      ),
+      fc.property(realDate, fc.constantFrom("date", "GGGGGy.M.d", "Gyy/MM/dd"), (date, format) => {
+        fc.pre(key(date) >= MEIJI_START);
+        expect(fromWareki(toWareki(date, { format })!)).toEqual(date);
+      }),
     );
   });
 

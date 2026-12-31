@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `fromWareki` converts era years and dates back to the Gregorian calendar (`"平成30年"` to `{ year: 2018 }`, `"令和元年5月1日"` to `{ year: 2019, month: 5, day: 1 }`); `{ as: "date" }` returns a `Date`; type `GregorianDate`
 - `fromWareki` also reads months (`"令和元年5月"`) and era letters (`"R1.5.1"`, `"H30"`)
-- `toWareki` option `format`: `"date"` (`"令和元年5月1日"`) or a template (`"{e}{y}.{m}.{d}"` for `"R1.5.1"`)
+- `toWareki` option `format`: `"date"` (`"令和元年5月1日"`) or a pattern of Unicode date fields (`"GGGGGy.M.d"` for `"R1.5.1"`)
 - `toWarekiYears` lists the era years of a Gregorian year (`2019` to `["平成31", "令和元"]`)
 - `toWareki`, the new name of the conversion. `wareki` and the default export remain as aliases
 - Lean: leap years, days per month and dates that exist (`CalendarDate.isReal`), Mathlib order theory (`Monotone` era lookup), and Plausible property tests run by `lake test`

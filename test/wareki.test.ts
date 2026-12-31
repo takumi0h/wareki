@@ -74,19 +74,33 @@ describe("toWareki", () => {
     ["1912-07-29", "明治45年7月29日", "M45.7.29", "M45/07/29"],
     ["1868-01-24", "1868年1月24日", "1868.1.24", "1868/01/24"],
     ["invalid", undefined, undefined, undefined],
-  ])("date format and templates: %s", (input, date, short, padded) => {
+  ])("date format and patterns: %s", (input, date, short, padded) => {
     expect(toWareki(input, { format: "date" })).toBe(date);
     expect(toWareki(input, { format: "date", unit: true })).toBe(date);
-    expect(toWareki(input, { format: "{e}{y}.{m}.{d}" })).toBe(short);
-    expect(toWareki(input, { format: "{e}{yy}/{mm}/{dd}" })).toBe(padded);
+    expect(toWareki(input, { format: "GGGGGy.M.d" })).toBe(short);
+    expect(toWareki(input, { format: "GGGGGyy/MM/dd" })).toBe(padded);
   });
 
-  test("templates keep other text", () => {
-    expect(toWareki("2019-05-01", { format: "{era} {year}年度" })).toBe("令和 元年度");
-    expect(toWareki("2020-05-01", { format: "{year}{year}", unit: true })).toBe("22");
-    expect(toWareki("2019-05-01", { format: "era {x} {constructor} { y } {y}$&" })).toBe(
-      "era {x} {constructor} { y } 1$&",
-    );
+  test.each([
+    ["Gyo", "令和元年"],
+    ["G GG GGG GGGG GGGGG", "令和 令和 令和 令和 R"],
+    ["Gy年M月d日", "令和1年5月1日"],
+    ["GGGGGG yyy MMM ddd", "GGGGGG yyy MMM ddd"],
+    ["m D e Y ({[$&", "m D e Y ({[$&"],
+    ["'Gy' y", "Gy 1"],
+    ["y''d", "1'1"],
+    ["'M''d' d", "M'd 1"],
+    ["y 'M", "1 '5"],
+    ["", ""],
+  ])("pattern %s", (format, expected) => {
+    expect(toWareki("2019-05-01", { format })).toBe(expected);
+    expect(toWareki("2019-05-01", { format, unit: true })).toBe(expected);
+  });
+
+  test("yo is a number after the first year and before Meiji", () => {
+    expect(toWareki("2020-05-01", { format: "Gyo" })).toBe("令和2年");
+    expect(toWareki("1868-01-24", { format: "Gyo" })).toBe("1868年");
+    expect(toWareki("0001-01-01", { format: "Gyo" })).toBe("1年");
   });
 
   test("the default format is year", () => {

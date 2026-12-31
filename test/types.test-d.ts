@@ -37,9 +37,7 @@ describe("public types", () => {
     expectTypeOf<null>().not.toExtend<DateInput>();
     expectTypeOf<boolean>().not.toExtend<DateInput>();
     expectTypeOf<{ year: number }>().not.toExtend<DateInput>();
-    expectTypeOf(toWareki).toBeCallableWith("2019-05-01", { format: "{e}{y}.{m}.{d}" });
-    // @ts-expect-error neither a known format nor a template
-    toWareki("2019-05-01", { format: "dat" });
+    expectTypeOf(toWareki).toBeCallableWith("2019-05-01", { format: "GGGGGy.M.d" });
     // @ts-expect-error unknown option
     toWareki("2019-05-01", { suffix: true });
   });
