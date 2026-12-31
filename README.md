@@ -190,10 +190,13 @@ npm token anywhere and every version carries a
 
 1. In a pull request that changes the package, run `pnpm changeset`, pick the bump and describe the change. This adds a file to `.changeset/`.
 2. When it is merged, the release workflow (`.github/workflows/release.yml`) opens or updates a "chore: release" pull request that bumps `package.json` and writes `CHANGELOG.md`.
-3. Merging that pull request publishes to npm once CI passes on `main`, tags `vX.Y.Z` and creates a GitHub release.
+3. Merging that pull request [stages](https://docs.npmjs.com/staged-publishing) the version on npm once CI passes on `main`, tags `vX.Y.Z` and creates a GitHub release. The version cannot be installed yet.
+4. A maintainer reviews the version under **Staged Packages** on npmjs.com and approves it with 2FA. This publishes it.
 
-Nothing is published until step 3. `pnpm changeset status` shows what the next release will be.
+If a staged version is rejected, delete its tag and GitHub release: they were created in step 3.
+Nothing is published until step 4. `pnpm changeset status` shows what the next release will be.
 
 One-time setup on npmjs.com, by a maintainer of the `wareki` package: in the package's **Settings → Trusted Publisher**,
-choose GitHub Actions with owner `takumi0h`, repository `wareki` and workflow `release.yml`.
+choose GitHub Actions with owner `takumi0h`, repository `wareki` and workflow `release.yml`, and leave
+`npm publish` unchecked under the allowed actions, so that every version needs an approval. The maintainer needs 2FA on npm.
 The repository also needs **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests**.
