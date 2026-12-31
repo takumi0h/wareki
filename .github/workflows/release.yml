@@ -34,7 +34,7 @@ jobs:
       # With none (that pull request was merged): stages the new version on npm, where a maintainer
       # approves it with 2FA. Tags and the GitHub release are created before the approval.
       # There is no NPM_TOKEN: npm trusts this workflow through OIDC.
-      - uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2
+      - uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2
         with:
           version-script: pnpm changeset version
           publish-script: pnpm release
