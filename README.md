@@ -10,27 +10,50 @@ npm install wareki
 
 ## Usage
 
+```js
+import { fromWareki, toWareki } from "wareki";
+
+toWareki("2019-05-01");
+// -> "令和元"
+toWareki("2019-05-01", { format: "date" });
+// -> "令和元年5月1日"
+
+fromWareki("令和元年5月1日");
+// -> { year: 2019, month: 5, day: 1 }
+```
+
 The package is ESM-only. On Node.js 22.12+ it can also be loaded with `require()`:
 `const { toWareki } = require("wareki")`.
 
-```js
-import { toWareki } from "wareki";
+## API
 
+| Function                          | Converts                                             |
+| --------------------------------- | ---------------------------------------------------- |
+| [`toWareki`](#towareki)           | A date to an era year or date                        |
+| [`fromWareki`](#fromwareki)       | An era year, month or date to the Gregorian calendar |
+| [`toWarekiYears`](#towarekiyears) | A Gregorian year to its era years                    |
+| [`toWarekiParts`](#towarekiparts) | A date to its era and era year                       |
+| [`ERAS`](#eras)                   | The list of eras                                     |
+
+Invalid input gives `undefined`, or an empty array from `toWarekiYears`.
+
+### `toWareki`
+
+`toWareki(date?, options?)` converts a [date](#accepted-dates), by default the current one.
+`wareki` and the default export are aliases.
+
+```js
 toWareki("1989-01-07");
 // -> "昭和64"
 toWareki("1989-01-08");
 // -> "平成元"
 toWareki("2018-08-01", { unit: true });
 // -> "平成30年"
-toWareki("2019-05-01");
-// -> "令和元"
 toWareki("1868-01-24");
 // -> "1868" (before Meiji, the Gregorian year)
 toWareki("invalid");
 // -> undefined
 ```
-
-Called without arguments, it converts the current date. `wareki` and the default export are aliases of `toWareki`.
 
 `format` adds the month and day, or takes a pattern of [Unicode date fields](https://unicode.org/reports/tr35/tr35-dates.html#Date_Field_Symbol_Table), as in date-fns and Luxon:
 
@@ -52,40 +75,11 @@ toWareki("2019-05-01", { format: "Gyy年MM月dd日" });
 | `d`, `dd`      | Day: `1`, `01`                                                                  |
 | `'text'`, `''` | The text as it is, a single quote                                               |
 
-`toWarekiYears` lists the era years of a Gregorian year, two in a year in which the era changed:
+### `fromWareki`
+
+`fromWareki(text, options?)` converts an era year, month or date back.
 
 ```js
-import { toWarekiYears } from "wareki";
-
-toWarekiYears(2019);
-// -> ["平成31", "令和元"]
-```
-
-### How dates are interpreted
-
-- `"YYYY-MM-DD"` strings are taken as the literal calendar date, independent of the runtime time zone.
-  Only dates that exist are accepted: `toWareki("2019-02-29")` is `undefined`.
-  `"YYYY-MM"` and `"YYYY"` are the first day of the month or year.
-- `Temporal.PlainDate`, `Temporal.PlainDateTime` and `Temporal.ZonedDateTime` use their own date
-  (a `ZonedDateTime` in its own time zone). Non-ISO calendars are converted to ISO.
-  Plain `{ year, month, day }` objects work the same way.
-- `Date` objects, timestamps, `Temporal.Instant` and other strings use the date in the runtime's local time.
-- A number is a timestamp, not a year: `toWareki(2019)` is a moment around 1970-01-01. Use `toWarekiYears(2019)` for a year.
-
-```js
-toWareki(Temporal.PlainDate.from("2019-05-01"));
-// -> "令和元"
-toWareki(Temporal.Instant.from("2019-04-30T15:00:00Z").toZonedDateTimeISO("Asia/Tokyo"));
-// -> "令和元"
-```
-
-### From wareki to the Gregorian calendar
-
-`fromWareki` converts an era year, month or date back.
-
-```js
-import { fromWareki } from "wareki";
-
 fromWareki("平成30年"); // also "平成30", "平成３０年" and "㍻30年"
 // -> { year: 2018 }
 fromWareki("令和元年5月1日");
@@ -113,19 +107,53 @@ Temporal.PlainDate.from(fromWareki("令和元年5月1日"));
 Months and days are always Gregorian. Japan used a lunisolar calendar until the end of 1872 (Meiji 5),
 so dates in documents from before then need a separate conversion.
 
-### Other APIs
+### `toWarekiYears`
 
-```ts
-import { toWarekiParts, ERAS } from "wareki";
+`toWarekiYears(year, options?)` lists the era years of a Gregorian year: two in a year in which the era changed.
 
+```js
+toWarekiYears(2018);
+// -> ["平成30"]
+toWarekiYears(2019, { unit: true });
+// -> ["平成31年", "令和元年"]
+```
+
+### `toWarekiParts`
+
+`toWarekiParts(date?)` returns the era and the era year of a [date](#accepted-dates), or `undefined` before Meiji.
+
+```js
 toWarekiParts("2019-05-01");
 // -> { era: { code: "reiwa", name: "令和", start: { year: 2019, month: 5, day: 1 } }, year: 1 }
+```
 
-toWarekiParts({ year: 1989, month: 1, day: 7 })?.era.name;
-// -> "昭和"
+### `ERAS`
 
+The eras since Meiji, newest first. Each has the same form as `era` above.
+
+```js
 ERAS.map((era) => era.name);
 // -> ["令和", "平成", "昭和", "大正", "明治"]
+```
+
+### Accepted dates
+
+`toWareki` and `toWarekiParts` accept:
+
+- `"YYYY-MM-DD"` strings are taken as the literal calendar date, independent of the runtime time zone.
+  Only dates that exist are accepted: `toWareki("2019-02-29")` is `undefined`.
+  `"YYYY-MM"` and `"YYYY"` are the first day of the month or year.
+- `Temporal.PlainDate`, `Temporal.PlainDateTime` and `Temporal.ZonedDateTime` use their own date
+  (a `ZonedDateTime` in its own time zone). Non-ISO calendars are converted to ISO.
+  Plain `{ year, month, day }` objects work the same way.
+- `Date` objects, timestamps, `Temporal.Instant` and other strings use the date in the runtime's local time.
+- A number is a timestamp, not a year: `toWareki(2019)` is a moment around 1970-01-01. Use `toWarekiYears(2019)` for a year.
+
+```js
+toWareki(Temporal.PlainDate.from("2019-05-01"));
+// -> "令和元"
+toWareki(Temporal.Instant.from("2019-04-30T15:00:00Z").toZonedDateTimeISO("Asia/Tokyo"));
+// -> "令和元"
 ```
 
 ## Formal verification (Lean 4)
